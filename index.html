@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v146</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v147</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -2626,6 +2626,13 @@ function setupFirebaseListeners() {
     });
     unsubscribers.push(() => scatolinaRef.off('value'));
 
+    // v147: ultimo credito noto di ogni tessera, scritto dalla scatolina (nodo assente = solo report Sherlock)
+    const creditoTessereRef = db.ref('sistema/credito_tessere');
+    creditoTessereRef.on('value', (snapshot) => {
+        creditoTessere = snapshot.val() || {};
+    });
+    unsubscribers.push(() => creditoTessereRef.off('value'));
+
     // v146: il cambio canale e' abilitato solo con /config/funzioni/interruttoreCanale === true (assente = disattivo)
     const flagRef = db.ref('config/funzioni/interruttoreCanale');
     flagRef.on('value', (snapshot) => {
@@ -2858,6 +2865,7 @@ const LETTORE_STALE_S = 60;          // v130: allineato al bot (SENSORE_MAX_ETA_
 const LETTORE_DIMENTICATA_S = 300;   // v130: >5 min nel lettore → "tessera dimenticata"
 const LETTORE_GRACE_HOLD_S = 0;      // v133: hold rimosso → il badge segue DIRETTAMENTE il sensore. Su rimozione reale diventa subito "Lettore vuoto" (niente fantasma). Durante il refresh del lettore (~1s) può lampeggiare brevemente: accettato.
 let lettoreData = null;
+let creditoTessere = {};             // v147: /sistema/credito_tessere {seriale: {credito, at, ...}} (scatolina)
 let cardCorrenteData = null;         // v130: /sistema/card_corrente (numero card, scritto dal bot)
 let cardDimenticate = [];            // v137: /sistema/card_dimenticate (registro storico, scritto dal bot)
 
@@ -3327,7 +3335,7 @@ async function creditoAttualeCard(cl){
   // 2) fallback: cache storico completo del tab Card; 3) fallback finale: live eventi (calcolaStatsCard con src undefined)
   if(!src&&eventiFull&&eventiFull.length)src=eventiFull;
   const s=calcolaStatsCard(cl, src);
-  const c=(s&&typeof s.creditoResiduo==='number')?s.creditoResiduo:null;
+  const c=creditoPiuRecente(s, letturaScatolina(cl));  // v147: report o scatolina, il piu' recente
   _credRifCache={cl:String(cl),credito:c};
   return c;
 }
@@ -3379,7 +3387,7 @@ if(dataRicRecente&&!isNaN(dataRicRecente.getTime())){
 openModal('modalConferma');}
 function inviaOrdine(){const cl=document.getElementById('cardInput').value.trim();closeModal('modalConferma');closeModal('modalWarning');/* v127 - credito della card ORA = riferimento anti-doppia-ricarica dell'ordine (il bot esegue se il credito alla lettura tessera è <= a questo) */
 /* v138 - riusa il credito ACCURATO calcolato in verificaOrdine (storico completo); fallback ai 1000 live solo se manca */
-let credRif=null;if(_credRifCache.cl===String(cl)&&typeof _credRifCache.credito==='number'){credRif=_credRifCache.credito;}else{const _rif=calcolaStatsCard(cl);credRif=(_rif&&typeof _rif.creditoResiduo==='number')?_rif.creditoResiduo:null;}const lid='L'+(++localId),now=new Date(),nuovo={id:lid,localId:lid,cliente:cl,creditoRiferimento:credRif,keycard:clienti.find(c=>c.numero===cl)?.keycard||'',importo:importo,dataCreazione:now.toLocaleDateString('it-IT'),oraCreazione:now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),scadenzaOre:scadenza,stato:'PENDING',localOnly:true,creatoDa:currentUser.username};ordini.unshift(nuovo);saveLocal();render();document.getElementById('cardInput').value='';showAlert(`Ordine inserito! Card: ${cl}`,'success');if(firebaseConnected){setSyncing(true);firebaseNuovoOrdine({cliente:cl,keycard:nuovo.keycard,importo:importo,dataCreazione:nuovo.dataCreazione,oraCreazione:nuovo.oraCreazione,scadenzaOre:scadenza,stato:'PENDING',creatoDa:currentUser.username,...(credRif!=null?{creditoRiferimento:credRif}:{})}).then(r=>{if(r&&r.ordine){const firebaseId=r.ordine.id;const i=ordini.findIndex(o=>o.localId===lid);if(i!==-1){ordini[i].id=firebaseId;ordini[i].localOnly=false;saveLocal();render();}if(API_URL){apiGet('nuovoOrdine',{id:firebaseId,cliente:cl,importo:importo,scadenza:scadenza,creatoDa:currentUser.username}).catch(e=>console.log('Backup Sheets:',e));}}setSyncing(false);}).catch(e=>{setSyncing(false);console.error('Firebase error:',e);});}else if(API_URL){setSyncing(true);apiGet('nuovoOrdine',{cliente:cl,importo:importo,scadenza:scadenza,creatoDa:currentUser.username}).then(r=>{if(r.ordine){const i=ordini.findIndex(o=>o.localId===lid);if(i!==-1){ordini[i].id=r.ordine.id;ordini[i].localOnly=false;saveLocal();render();}}setSyncing(false);}).catch(e=>{setSyncing(false);})}}
+let credRif=null;if(_credRifCache.cl===String(cl)&&typeof _credRifCache.credito==='number'){credRif=_credRifCache.credito;}else{credRif=creditoPiuRecente(calcolaStatsCard(cl), letturaScatolina(cl));}const lid='L'+(++localId),now=new Date(),nuovo={id:lid,localId:lid,cliente:cl,creditoRiferimento:credRif,keycard:clienti.find(c=>c.numero===cl)?.keycard||'',importo:importo,dataCreazione:now.toLocaleDateString('it-IT'),oraCreazione:now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),scadenzaOre:scadenza,stato:'PENDING',localOnly:true,creatoDa:currentUser.username};ordini.unshift(nuovo);saveLocal();render();document.getElementById('cardInput').value='';showAlert(`Ordine inserito! Card: ${cl}`,'success');if(firebaseConnected){setSyncing(true);firebaseNuovoOrdine({cliente:cl,keycard:nuovo.keycard,importo:importo,dataCreazione:nuovo.dataCreazione,oraCreazione:nuovo.oraCreazione,scadenzaOre:scadenza,stato:'PENDING',creatoDa:currentUser.username,...(credRif!=null?{creditoRiferimento:credRif}:{})}).then(r=>{if(r&&r.ordine){const firebaseId=r.ordine.id;const i=ordini.findIndex(o=>o.localId===lid);if(i!==-1){ordini[i].id=firebaseId;ordini[i].localOnly=false;saveLocal();render();}if(API_URL){apiGet('nuovoOrdine',{id:firebaseId,cliente:cl,importo:importo,scadenza:scadenza,creatoDa:currentUser.username}).catch(e=>console.log('Backup Sheets:',e));}}setSyncing(false);}).catch(e=>{setSyncing(false);console.error('Firebase error:',e);});}else if(API_URL){setSyncing(true);apiGet('nuovoOrdine',{cliente:cl,importo:importo,scadenza:scadenza,creatoDa:currentUser.username}).then(r=>{if(r.ordine){const i=ordini.findIndex(o=>o.localId===lid);if(i!==-1){ordini[i].id=r.ordine.id;ordini[i].localOnly=false;saveLocal();render();}}setSyncing(false);}).catch(e=>{setSyncing(false);})}}
 function formatData(d){if(!d)return'';if(typeof d==='string'&&d.includes('T')){const dt=new Date(d);return dt.toLocaleDateString('it-IT');}return d;}
 function parseDataOra(data,ora){if(!data||!ora)return null;let d,m,y;if(typeof data==='string'&&data.includes('T')){const dt=new Date(data);d=dt.getDate();m=dt.getMonth();y=dt.getFullYear();}else if(typeof data==='string'&&data.includes('/')){const parts=data.split('/');d=parseInt(parts[0]);m=parseInt(parts[1])-1;y=parseInt(parts[2]);}else{return null;}const [hh,mm]=ora.split(':').map(Number);return new Date(y,m,d,hh,mm);}
 function getCountdown(o){if(!o.dataCreazione||!o.oraCreazione||!o.scadenzaOre)return null;const created=parseDataOra(o.dataCreazione,o.oraCreazione);if(!created)return null;const scadenza=new Date(created.getTime()+o.scadenzaOre*60*60*1000);const now=new Date();const diff=scadenza-now;if(diff<=0)return{text:'Scaduto!',expired:true};const h=Math.floor(diff/(1000*60*60));const m=Math.floor((diff%(1000*60*60))/(1000*60));const s=Math.floor((diff%(1000*60))/1000);return{text:`${h}h ${m}m ${s}s`,expired:false};}
@@ -3454,6 +3462,25 @@ function calcolaStatsCard(numeroCard, sorgente){
   const utilizziUlt30=utilizzi.filter(u=>u._dt>=inizioUlt30).length;
   const utilizziPrec30=utilizzi.filter(u=>u._dt>=inizioPrec30&&u._dt<inizioUlt30).length;
   return {creditoResiduo,ultimaRicarica,utilizziUlt30,utilizziPrec30,eventiOrdinati:eventiCard};
+}
+// v147 - Ultimo credito visto dalla scatolina per la tessera del cliente (null se non c'e').
+function letturaScatolina(numeroCard){
+  const num=String(numeroCard);
+  const kc=(cardsRegistry[num]&&cardsRegistry[num].keycard)||(clienti.find(c=>String(c.numero)===num)||{}).keycard||'';
+  return (kc&&creditoTessere[String(kc).trim().toUpperCase()])||null;
+}
+// v147 - Credito piu' recente fra report Sherlock (puo' tardare 2 ore) e scatolina. stats = calcolaStatsCard().
+// Il credito del report e' quello DOPO l'ultimo evento, l'ora e' quella della cassa: sotto il minuto di
+// distanza l'ordine non e' sicuro e vale il piu' basso (un riferimento troppo alto rischia una doppia ricarica).
+function creditoPiuRecente(stats, lettura){
+  const rep=(stats&&typeof stats.creditoResiduo==='number')?stats.creditoResiduo:null;
+  const at=lettura?Number(lettura.at)*1000:NaN;
+  if(!lettura||typeof lettura.credito!=='number'||!(at>0)||at>Date.now()+10*60*1000)return rep;
+  if(rep===null)return lettura.credito;
+  const diff=at-stats.eventiOrdinati[0]._dt.getTime();
+  if(diff>60000)return lettura.credito;
+  if(diff<-60000)return rep;
+  return Math.min(rep,lettura.credito);
 }
 // Costruisce l'elenco delle card:
 //   - sequenza numerica 1..70 sempre presente (anche card senza eventi)

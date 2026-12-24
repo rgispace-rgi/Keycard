@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v154</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v155</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -1939,6 +1939,55 @@
         }
         .modal-label { color: var(--text-secondary); }
         .modal-value { font-weight: bold; }
+
+        /* === v155: SCHEDA CARD SU TELEFONO ===
+           Scorre solo .card-scorri: le informazioni escono, titolo e filtri restano fermi. Su desktop i
+           contenitori nuovi non contano (display: contents). Gli !important battono gli stili nell'HTML. */
+        .card-scorri, .card-testa, .card-filtri { display: contents; }
+        .card-chi { display: none; }
+        @media (max-width: 900px) {
+            /* trascinando sul bordo o sulla X la pagina dietro non scorre */
+            #modalCard, #modalCard .modal > button { touch-action: pinch-zoom; }
+            #modalCard .modal {
+                width: calc(100% - 16px); height: calc(100% - 16px); max-height: none !important; padding: 0;
+                background: rgb(33, 47, 86); backdrop-filter: none; -webkit-backdrop-filter: none; isolation: isolate;
+                border-color: rgba(255, 255, 255, 0.28);
+            }
+            #modalCard .modal::before, #modalCard .modal::after { display: none; }   /* starebbero dietro la testata piena */
+            #modalCard .modal > button { top: 8px !important; right: 8px !important; width: 44px !important; height: 44px !important; background: rgb(62, 76, 114) !important; }
+            .card-scorri {
+                display: block; flex: 1; min-height: 0; position: relative; z-index: 0; padding: 0 12px;
+                overflow-y: auto; overscroll-behavior: contain; border-radius: 23px;
+            }
+            .card-testa, .card-filtri { position: sticky; z-index: 3; margin: 0 -12px; background: rgb(33, 47, 86); }
+            .card-testa { display: block; top: 0; padding: 12px 12px 8px; min-height: 60px; box-sizing: border-box; text-align: center; }
+            .card-testa .modal-title { margin-bottom: 0; padding: 0 48px; font-size: 22px; line-height: 34px; }
+            .card-chi:not(:empty) { display: block; margin-top: 6px; line-height: 1.35; overflow-wrap: anywhere; }
+            .card-chi .ordine-capo { font-size: 16.5px !important; margin-left: 0 !important; }
+            #cardDetailContent { display: block !important; overflow: visible !important; }
+            .card-riga-chi { display: none; }
+            .card-info .modal-row { padding: 9px 2px; gap: 12px; font-size: 16px; }
+            .card-info .modal-label { color: #c8d3e2; flex-shrink: 0; }
+            .card-info .modal-value { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+            .card-cron { display: contents !important; }
+            .card-cron-titolo { display: block; margin: 14px 2px 0; font-size: 16px; color: #c8d3e2 !important; }
+            .card-filtri { top: var(--card-testa, 60px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px 10px; box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.5); }
+            .card-filtri button { min-height: 44px; padding: 4px 2px !important; font-size: 14px !important; line-height: 1.2; }
+            .card-filtri button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
+            #cronologiaCardLista { overflow: visible !important; margin-top: 0 !important; padding: 8px 0 12px; box-sizing: border-box; min-height: var(--card-lista, 0px) !important; }
+            #cronologiaCardLista .ordine-item { margin-right: 0; margin-bottom: 8px !important; padding: 11px 12px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+            /* nome del movimento sopra, data intera sotto: nessuna delle due va a capo a meta' */
+            #cronologiaCardLista .ordine-head { display: block; margin-bottom: 3px; }
+            #cronologiaCardLista .ordine-head > span { display: block; }
+            #cronologiaCardLista .ordine-id { font-size: 18px; overflow-wrap: anywhere; }
+            #cronologiaCardLista .ordine-id + span { font-size: 15.5px !important; margin-top: 2px; }
+            #cronologiaCardLista .ordine-info { font-size: 16px; color: #c8d3e2; }
+            #cronologiaCardLista [style*="color:#94a3b8"] { color: #c8d3e2 !important; }
+        }
+        @media (max-width: 380px) {
+            .card-info .modal-row { font-size: 15.5px; gap: 8px; }
+            .card-filtri button { font-size: 13px !important; }
+        }
         
         .modal-buttons { display: flex; gap: 12px; margin-top: 25px; }
         
@@ -2345,7 +2394,7 @@
     <div class="modal-overlay" id="modalSblocca"><div class="modal"><div class="modal-title">🔓 Sblocca ordine bloccato</div><div id="sbloccaContent"></div><div class="form-group"><label>Esito</label><select id="sbloccaEsito"><option value="VERIFICA_MANUALE">VERIFICA_MANUALE (da controllare a mano)</option><option value="CANCELED">CANCELED (annullato)</option></select></div><div class="form-group"><label>Nota obbligatoria (min. 5 caratteri)</label><input type="text" id="sbloccaNota" autocomplete="off"></div><div class="form-group"><label>Per confermare scrivi SBLOCCA</label><input type="text" id="sbloccaConf" autocomplete="off"></div><div style="font-size:0.8em;color:#94a3b8;margin-bottom:8px">Non esegue nessuna ricarica: sposta l'ordine nel registro.</div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalSblocca')">Annulla</button><button class="modal-btn modal-btn-danger" onclick="eseguiSblocca()">Sblocca</button></div></div></div>
     <div class="modal-overlay" id="modalAnnulla"><div class="modal"><div class="modal-title">⚠️ Annullare?</div><div id="annullaContent"></div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalAnnulla')">No</button><button class="modal-btn modal-btn-danger" onclick="eseguiAnnulla()">Sì, Annulla</button></div></div></div>
     <div class="modal-overlay" id="modalEditUser"><div class="modal"><div class="modal-title">✏️ Modifica Utente</div><div class="form-group"><label>Username</label><input type="text" id="editUser"></div><div class="form-group"><label>Nuova Password (vuoto = non cambia)</label><input type="password" id="editPass"></div><div class="form-group"><label>Ruolo</label><select id="editRole"><option value="operatore">Operatore</option><option value="admin">Amministratore</option></select></div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalEditUser')">Annulla</button><button class="modal-btn modal-btn-confirm" onclick="saveUserEdit()">💾 Salva</button></div></div></div>
-    <div class="modal-overlay" id="modalCard"><div class="modal" style="max-width:600px;max-height:90vh;position:relative;display:flex;flex-direction:column;overflow:hidden"><button onclick="closeModal('modalCard')" title="Chiudi" style="position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:1.1em;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:2">✕</button><div class="modal-title" id="cardDetailTitle" style="text-align:center;color:#fff;font-weight:bold;flex-shrink:0">Card</div><div id="cardDetailContent" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden"></div></div></div>
+    <div class="modal-overlay" id="modalCard"><div class="modal" style="max-width:600px;max-height:90vh;position:relative;display:flex;flex-direction:column;overflow:hidden"><button onclick="closeModal('modalCard')" title="Chiudi" style="position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:1.1em;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;z-index:2">✕</button><div class="card-scorri" id="cardScorri"><div class="card-testa" id="cardTesta"><div class="modal-title" id="cardDetailTitle" style="text-align:center;color:#fff;font-weight:bold;flex-shrink:0">Card</div><div class="card-chi" id="cardDetailChi"></div></div><div id="cardDetailContent" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden"></div></div></div></div>
 <script>
 const KEYS={users:'kc_users',api:'kc_api',session:'kc_session',ordini:'kc_ordini',clienti:'kc_clienti',overrides:'kc_overrides',opqueue:'kc_opqueue',firebase:'kc_firebase'};
 let overrides={}; // { [idOrdine]: {stato, meta, ts, tries} }
@@ -4091,6 +4140,8 @@ async function showCardDetail(num){
   // 1) Paint immediato con gli eventi già in RAM (gli ultimi 1000). 2) scarico TUTTO lo storico della card e ridisegno.
   _renderSchedaCard(num, calcolaStatsCard(num), true);
   openModal('modalCard');
+  document.getElementById('cardScorri').scrollTop=0;   // v155 - ogni apertura parte dall'inizio
+  misuraSchedaCard();
   try{
     const completi=await caricaEventiCard(num);
     _renderSchedaCard(num, calcolaStatsCard(num, (completi&&completi.length)?completi:undefined), false);
@@ -4133,13 +4184,14 @@ function _renderSchedaCard(num, stats, caricando){
   const credColor=(stats.creditoResiduo==null)?'#94a3b8':(stats.creditoResiduo>0?'#22c55e':'#ef4444');
   const ultRic=stats.ultimaRicarica?(stats.ultimaRicarica.dataOra||'-'):'mai';
   document.getElementById('cardDetailTitle').textContent=`Card ${num}`;
+  document.getElementById('cardDetailChi').innerHTML=capoOrdineHtml(reg);   // v155 - solo telefono: nella testata ferma
   let info=`<div class="modal-row"><span class="modal-label">Codice keycard:</span><span class="modal-value">${_escH(keycard)}</span></div>`;
   // Anagrafica da /cards (sola lettura: intestatario/unita/stato si gestiscono dalla console Firebase)
   if(reg){
     const col=coloreStatoCard(reg.stato);
     const statoVal=reg.stato?`<span style="background:${col.bg};color:${col.fg};font-weight:bold;padding:2px 10px;border-radius:10px">${_escH(reg.stato)}</span>`:'<span style="color:#94a3b8">-</span>';
-    info+=`<div class="modal-row"><span class="modal-label">Intestatario:</span><span class="modal-value">${_escH(reg.intestatario)||'<span style=\"color:#94a3b8\">-</span>'}</span></div>`
-      +`<div class="modal-row"><span class="modal-label">Unità:</span><span class="modal-value">${_escH(reg.unita)||'<span style=\"color:#94a3b8\">-</span>'}</span></div>`
+    info+=`<div class="modal-row card-riga-chi"><span class="modal-label">Intestatario:</span><span class="modal-value">${_escH(reg.intestatario)||'<span style=\"color:#94a3b8\">-</span>'}</span></div>`
+      +`<div class="modal-row card-riga-chi"><span class="modal-label">Unità:</span><span class="modal-value">${_escH(reg.unita)||'<span style=\"color:#94a3b8\">-</span>'}</span></div>`
       +`<div class="modal-row"><span class="modal-label">Stato:</span><span class="modal-value">${statoVal}</span></div>`;
   }
   info+=`<div class="modal-row"><span class="modal-label">Credito residuo:</span><span class="modal-value" style="color:${credColor};font-weight:bold">${credStr}</span></div>`
@@ -4150,14 +4202,15 @@ function _renderSchedaCard(num, stats, caricando){
   info+=`<div class="modal-row"><span class="modal-label">Ricariche non fatte:</span><span class="modal-value" style="${nonFatte.length?'color:#fb923c;font-weight:bold':''}">${nonFatte.length}</span></div>`;
   // Eventi della card + ordini non fatti (v144), ordinati per data; filtro cronologia (tutto/ricariche/utilizzi/nonfatte)
   _cardEventiCorrenti=stats.eventiOrdinati.concat(nonFatte).sort((a,b)=>b._dt-a._dt);
-  _cardFiltroCron='tutto';
+  if(caricando||!mqTelefono.matches)_cardFiltroCron='tutto';   // v155 - su telefono lo storico in arrivo non toglie il filtro appena scelto
   const btnBase='padding:6px 14px;border-radius:10px;cursor:pointer;font-size:0.85em;font-weight:bold;background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.15)';
   const titoloCron=caricando?`📜 Cronologia eventi <span style="font-weight:normal;font-size:0.8em">⏳ carico storico…</span>`:`📜 Cronologia eventi (${stats.eventiOrdinati.length})`;
   document.getElementById('cardDetailContent').innerHTML=
-    `<div style="flex-shrink:0">${info}</div>`
-    +`<div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0"><span style="font-weight:bold;color:#94a3b8">${titoloCron}</span><button id="btnCronRicariche" onclick="filtraCronologiaCard('ricariche')" style="${btnBase}">💰 Ricariche</button><button id="btnCronUtilizzi" onclick="filtraCronologiaCard('utilizzi')" style="${btnBase}">🧺 Utilizzi</button><button id="btnCronNonFatte" onclick="filtraCronologiaCard('nonfatte')" style="${btnBase}">⏰ Non fatte</button></div>`
+    `<div class="card-info" style="flex-shrink:0">${info}</div>`
+    +`<div class="card-cron" style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0"><span class="card-cron-titolo" style="font-weight:bold;color:#94a3b8">${titoloCron}</span><div class="card-filtri" id="cardFiltri"><button id="btnCronRicariche" onclick="filtraCronologiaCard('ricariche')" style="${btnBase}">💰 Ricariche</button><button id="btnCronUtilizzi" onclick="filtraCronologiaCard('utilizzi')" style="${btnBase}">🧺 Utilizzi</button><button id="btnCronNonFatte" onclick="filtraCronologiaCard('nonfatte')" style="${btnBase}">⏰ Non fatte</button></div></div>`
     +`<div id="cronologiaCardLista" style="flex:1;min-height:0;overflow-y:auto;margin-top:8px"></div>`;
   renderCronologiaCard();
+  misuraSchedaCard();
 }
 // Genera l'HTML di un singolo evento nella cronologia card.
 function _eventoCardHtml(e){
@@ -4206,6 +4259,26 @@ let _cardFiltroCron='tutto';
 function filtraCronologiaCard(tipo){
   _cardFiltroCron=(_cardFiltroCron===tipo)?'tutto':tipo;
   renderCronologiaCard();
+  // v155 - su telefono, se i movimenti sono gia' scorsi sotto i filtri, si riparte dal primo
+  if(!mqTelefono.matches)return;
+  const scorsi=document.getElementById('cardFiltri').getBoundingClientRect().bottom-document.getElementById('cronologiaCardLista').getBoundingClientRect().top;
+  if(scorsi>0)document.getElementById('cardScorri').scrollTop-=scorsi;
+}
+// v155 - Scheda card su telefono: scorre un solo contenitore (#cardScorri). Titolo e filtri restano fermi in alto:
+// i filtri si agganciano sotto il titolo, e la lista e' alta almeno quanto lo spazio che resta, cosi' anche
+// con pochi movimenti le informazioni possono uscire e cambiando filtro la testata non si muove.
+function misuraSchedaCard(){
+  const filtri=document.getElementById('cardFiltri');
+  if(!mqTelefono.matches||!filtri)return;
+  const scorri=document.getElementById('cardScorri'),testa=document.getElementById('cardTesta').offsetHeight;
+  if(!testa)return;   // finestra chiusa
+  scorri.style.setProperty('--card-testa',testa+'px');
+  scorri.style.setProperty('--card-lista',Math.max(0,scorri.clientHeight-testa-filtri.offsetHeight)+'px');
+}
+function initSchedaCard(){
+  if(!window.ResizeObserver)return;
+  const oss=new ResizeObserver(misuraSchedaCard);
+  oss.observe(document.getElementById('cardScorri'));oss.observe(document.getElementById('cardTesta'));
 }
 // Ridisegna la lista cronologia in base al filtro corrente + aggiorna stile pulsanti.
 function renderCronologiaCard(){
@@ -4216,9 +4289,9 @@ function renderCronologiaCard(){
   const btnRic=document.getElementById('btnCronRicariche');
   const btnUti=document.getElementById('btnCronUtilizzi');
   const btnNF=document.getElementById('btnCronNonFatte');
-  if(btnNF){const on=_cardFiltroCron==='nonfatte';btnNF.style.background=on?'rgba(251,146,60,0.35)':'rgba(255,255,255,0.08)';btnNF.style.borderColor=on?'#fb923c':'rgba(255,255,255,0.15)';btnNF.style.color=on?'#fff':'#e2e8f0';}
-  if(btnRic){const on=_cardFiltroCron==='ricariche';btnRic.style.background=on?'rgba(34,197,94,0.35)':'rgba(255,255,255,0.08)';btnRic.style.borderColor=on?'#22c55e':'rgba(255,255,255,0.15)';btnRic.style.color=on?'#fff':'#e2e8f0';}
-  if(btnUti){const on=_cardFiltroCron==='utilizzi';btnUti.style.background=on?'rgba(168,85,247,0.35)':'rgba(255,255,255,0.08)';btnUti.style.borderColor=on?'#a855f7':'rgba(255,255,255,0.15)';btnUti.style.color=on?'#fff':'#e2e8f0';}
+  if(btnNF){const on=_cardFiltroCron==='nonfatte';btnNF.setAttribute('aria-pressed',on);btnNF.style.background=on?'rgba(251,146,60,0.35)':'rgba(255,255,255,0.08)';btnNF.style.borderColor=on?'#fb923c':'rgba(255,255,255,0.15)';btnNF.style.color=on?'#fff':'#e2e8f0';}
+  if(btnRic){const on=_cardFiltroCron==='ricariche';btnRic.setAttribute('aria-pressed',on);btnRic.style.background=on?'rgba(34,197,94,0.35)':'rgba(255,255,255,0.08)';btnRic.style.borderColor=on?'#22c55e':'rgba(255,255,255,0.15)';btnRic.style.color=on?'#fff':'#e2e8f0';}
+  if(btnUti){const on=_cardFiltroCron==='utilizzi';btnUti.setAttribute('aria-pressed',on);btnUti.style.background=on?'rgba(168,85,247,0.35)':'rgba(255,255,255,0.08)';btnUti.style.borderColor=on?'#a855f7':'rgba(255,255,255,0.15)';btnUti.style.color=on?'#fff':'#e2e8f0';}
   const cont=document.getElementById('cronologiaCardLista');
   if(!cont)return;
   if(!lista.length){cont.innerHTML='<div class="empty-state" style="padding:18px"><p>'+(_cardFiltroCron==='nonfatte'?'Nessuna ricarica non fatta':'Nessun evento')+'</p></div>';return;}
@@ -4304,6 +4377,7 @@ function showAlert(msg,type){const a=document.getElementById('alertBox');a.class
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active');}));
 initOrdiniTelefono();
 initScorrimentoTelefono();
+initSchedaCard();
 </script>
 </body>
 </html>

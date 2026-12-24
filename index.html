@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v149</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v150</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -2618,6 +2618,7 @@ function setupFirebaseListeners() {
         modoRicaricheData = snapshot.val();
         updateCanaleBadge();
         aggiornaCanaleAdmin();
+        updateLettoreBadge();   // v150: in LOCALE la presenza arriva dalla scatolina
     });
     unsubscribers.push(() => modoRef.off('value'));
 
@@ -2625,6 +2626,7 @@ function setupFirebaseListeners() {
     scatolinaRef.on('value', (snapshot) => {
         scatolinaData = snapshot.val();
         updateScatolinaBadge();
+        updateLettoreBadge();   // v150
     });
     unsubscribers.push(() => scatolinaRef.off('value'));
 
@@ -2698,6 +2700,10 @@ function updateCanaleBadge() {
     }
     el.title = tip;
 }
+// v150: battito fresco (stessa regola per badge scatolina e badge lettore)
+function scatolinaViva(d, nowSec) {
+    return !!d && typeof d.at === 'number' && (nowSec - d.at) <= SCATOLINA_STALE_S;
+}
 function updateScatolinaBadge() {
     const el = document.getElementById('scatolinaBadge');
     if (!el) return;
@@ -2708,8 +2714,9 @@ function updateScatolinaBadge() {
         el.title = 'Nessun battito dalla scatolina';
         return;
     }
-    const eta = Math.floor(Date.now() / 1000) - d.at;
-    const viva = eta <= SCATOLINA_STALE_S;
+    const nowSec = Math.floor(Date.now() / 1000);
+    const eta = nowSec - d.at;
+    const viva = scatolinaViva(d, nowSec);
     el.className = 'centralino-badge ' + (viva ? 'online' : 'offline');
     el.textContent = viva ? '🟢 Scatolina' : '🔴 Scatolina ferma';
     el.title = 'versione: ' + (d.versione || '?') + '\nmodoRete: ' + (d.modoRete || '?') +
@@ -2856,7 +2863,11 @@ function updateBotBadge() {
 // Ricalcolo "stale" ogni 15s anche senza snapshot nuovo da Firebase
 setInterval(updateBotBadge, 15000);
 
-// ===== Badge LETTORE (scheda ESP32 ottica su /lavanderia/centralino_1, v128) =====
+// ===== Badge LETTORE =====
+// v150: con canale effettivo LOCALE presenza e identita' vengono dalla cassa tramite la scatolina
+// (statoLettoreScatolina); se la scatolina non e' affidabile si ripiega sul sensore, con "(dal sensore)".
+// Con SHERLOCK (o nodo canale assente, o IN_CAMBIO) decide il sensore, come prima (statoLettoreSensore):
+// scheda ESP32 ottica su /lavanderia/centralino_1 (v128):
 // - Nodo assente → badge nascosto (il pannello funziona identico senza scheda).
 // - updated_at (epoch s) più vecchio di 90s → "Sensore offline" (heartbeat scheda 20s).
 // - incerto=true → badge attenuato (il sensore oscilla tra due stati).
@@ -2868,7 +2879,7 @@ const LETTORE_DIMENTICATA_S = 300;   // v130: >5 min nel lettore → "tessera di
 const LETTORE_GRACE_HOLD_S = 0;      // v133: hold rimosso → il badge segue DIRETTAMENTE il sensore. Su rimozione reale diventa subito "Lettore vuoto" (niente fantasma). Durante il refresh del lettore (~1s) può lampeggiare brevemente: accettato.
 let lettoreData = null;
 let creditoTessere = {};             // v147: /sistema/credito_tessere {seriale: {credito, at, ...}} (scatolina)
-let cardCorrenteData = null;         // v130: /sistema/card_corrente (numero card, scritto dal bot)
+let cardCorrenteData = null;         // v130: /sistema/card_corrente (numero card, scritto dalla scatolina o dal bot)
 let cardDimenticate = [];            // v137: /sistema/card_dimenticate (registro storico, scritto dal bot)
 
 function fmtDurata(sec){
@@ -2877,24 +2888,83 @@ function fmtDurata(sec){
     return Math.floor(sec/60) + 'm ' + (sec % 60) + 's';
 }
 
+// v150: motivo per cui in LOCALE la scatolina NON e' utilizzabile per il badge ('' = utilizzabile).
+function motivoRiservaLettore(scat, cc, nowSec){
+    if (!scat || typeof scat.at !== 'number') return 'nessun battito dalla scatolina';
+    if (!scatolinaViva(scat, nowSec)) return 'scatolina ferma da ' + fmtDurata(nowSec - scat.at);
+    if (scat.cardCorrente !== true) return 'la scatolina non pubblica la tessera corrente';
+    if (!cc) return 'tessera corrente non disponibile';
+    if (cc.fonte !== 'scatolina') return 'tessera corrente scritta da altra fonte (' + (cc.fonte || 'sconosciuta') + ')';
+    return '';
+}
+
+// v150: decisione del badge, pura (nessun DOM, nessuna globale di stato).
+// Ritorna null (badge nascosto) oppure { cls, txt, tip }.
+function statoLettore(sens, cc, modo, scat, nowSec){
+    if (canaleInfo(modo).effettivo !== 'LOCALE') return statoLettoreSensore(sens, cc, nowSec);
+    const motivo = motivoRiservaLettore(scat, cc, nowSec);
+    if (!motivo) return statoLettoreScatolina(sens, cc, scat, nowSec);
+    const r = statoLettoreSensore(sens, cc, nowSec);
+    if (!r) return null;
+    return { cls: r.cls, txt: r.txt + ' (dal sensore)', tip: 'presenza: dal sensore (' + motivo + ')\n' + r.tip };
+}
+
+// v150: canale LOCALE con scatolina affidabile. Dal sensore si prende solo "tessera non riconosciuta".
+function statoLettoreScatolina(sens, cc, scat, nowSec){
+    const sensOk = !!sens && typeof sens.stato !== 'undefined';
+    const sensEpoch = sensOk && typeof sens.updated_at === 'number' && sens.updated_at > 1000000000;
+    const sensFresco = sensEpoch && (nowSec - sens.updated_at) <= LETTORE_STALE_S;
+    const collegata = Object.values(scat.casse || {}).some(c => !!c && c.connessa === true);
+    const dentroLettore = cc.presente === true && cc.in_grace !== true;
+    const num = (dentroLettore && cc.cliente) ? ' 💳 ' + cc.cliente : '';
+    const insOk = typeof cc.inserita_at === 'number' && cc.inserita_at > 1000000000;
+    const dentro = insOk ? Math.max(0, nowSec - cc.inserita_at) : 0;
+    const da = dentro > 0 ? ' da ' + fmtDurata(dentro) : '';
+
+    let cls, txt;
+    if (!collegata) { cls = 'lettore-spenta'; txt = '⚫ Cassa non collegata'; }
+    else if (dentroLettore && (cc.dimenticata === true || dentro > LETTORE_DIMENTICATA_S)) {
+        cls = 'lettore-dimenticata'; txt = '🟠 Tessera dimenticata' + num + da;
+    }
+    else if (dentroLettore) { cls = 'online'; txt = '🟢 Tessera inserita' + num + da; }
+    else if (sensFresco && Number(sens.stato) === 3) { cls = 'offline'; txt = '🔴 Tessera non riconosciuta'; }
+    else { cls = 'lettore-vuoto'; txt = '🔵 Lettore vuoto'; }
+
+    const tip = 'presenza: dalla cassa (scatolina)' +
+                (cls === 'offline' ? '\ntessera non riconosciuta: dal sensore' : '') +
+                (num ? '\ncliente: ' + cc.cliente : '') +
+                (dentroLettore && cc.keycard ? '\nkeycard: ' + cc.keycard : '') +
+                (dentroLettore && cc.credito != null ? '\ncredito: €' + cc.credito : '') +
+                (dentroLettore && Number(cc.rientri) > 0 ? '\nrientri: ' + Number(cc.rientri) : '') +
+                '\nbattito scatolina: ' + fmtDurata(nowSec - scat.at) + ' fa' +
+                (sensFresco ? '' : '\nsensore ottico: ' + (!sensOk ? 'assente' : sensEpoch ? 'offline da ' + fmtDurata(nowSec - sens.updated_at) : 'senza ora valida'));
+    return { cls, txt, tip };
+}
+
 function updateLettoreBadge(){
     const el = document.getElementById('lettoreBadge');
     if (!el) return;
-    const d = lettoreData;
-    // Nodo assente / senza stato → nascondi del tutto (niente badge rotto)
-    if (!d || typeof d.stato === 'undefined') { el.style.display = 'none'; return; }
+    const r = statoLettore(lettoreData, cardCorrenteData, modoRicaricheData, scatolinaData, Math.floor(Date.now()/1000));
+    if (!r) { el.style.display = 'none'; return; }
     el.style.display = 'inline-flex';
+    el.className = 'centralino-badge ' + r.cls;
+    el.textContent = r.txt;
+    el.title = r.tip;
+}
+
+// Badge dal sensore ottico: regole invariate rispetto alla v149.
+function statoLettoreSensore(d, cc, nowSec){
+    // Nodo assente / senza stato → nascondi del tutto (niente badge rotto)
+    if (!d || typeof d.stato === 'undefined') return null;
 
     // updated_at è epoch (s) solo se la scheda aveva NTP; altrimenti
     // (updated_at_source='millis') è un valore piccolo non confrontabile con l'ora.
-    const nowSec = Math.floor(Date.now()/1000);
     const isEpoch = typeof d.updated_at === 'number' && d.updated_at > 1000000000;
     const ageSec = isEpoch ? Math.max(0, nowSec - d.updated_at) : 0;
 
     const updTxt = isEpoch ? new Date(d.updated_at*1000).toLocaleString('it-IT') : '(millis, no NTP)';
 
     // Numero card dal nodo bot /sistema/card_corrente (il sensore non lo conosce).
-    const cc = cardCorrenteData;
     const ccPresente = !!(cc && cc.presente);
     const ccNum = (ccPresente && cc.cliente) ? String(cc.cliente) : '';
     const numTxt = ccNum ? (' 💳 ' + ccNum) : '';
@@ -2926,10 +2996,8 @@ function updateLettoreBadge(){
     // Sensore offline: heartbeat mancante → stato non più affidabile. Ma se il bot
     // sta lavorando via polling il numero card può essere ancora fresco → lo mostro.
     if (isEpoch && ageSec > LETTORE_STALE_S) {
-        el.className = 'centralino-badge lettore-sensoff';
-        el.textContent = '⚪ Sensore offline' + numTxt;
-        el.title = 'Nessun aggiornamento da ' + fmtDurata(ageSec) + ' (heartbeat atteso 20s)\n' + tip;
-        return;
+        return { cls: 'lettore-sensoff', txt: '⚪ Sensore offline' + numTxt,
+                 tip: 'Nessun aggiornamento da ' + fmtDurata(ageSec) + ' (heartbeat atteso 20s)\n' + tip };
     }
 
     // Stato effettivo: durante l'hold breve della grace forza "presente" (copre il
@@ -2960,9 +3028,7 @@ function updateLettoreBadge(){
     }
     // Stato incerto: badge attenuato + nota nel tooltip
     const incerto = d.incerto === true;
-    el.className = 'centralino-badge ' + cls + (incerto ? ' incerto' : '');
-    el.textContent = txt;
-    el.title = (incerto ? 'lettura sensore incerta\n' : '') + tip;
+    return { cls: cls + (incerto ? ' incerto' : ''), txt, tip: (incerto ? 'lettura sensore incerta\n' : '') + tip };
 }
 // Ricalcolo live (contatore secondi + stale) ogni secondo
 setInterval(updateLettoreBadge, 1000);

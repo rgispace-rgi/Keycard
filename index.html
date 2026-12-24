@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v153</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v154</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -1367,7 +1367,7 @@
             .card-ordini .ordini-list { max-height: none; overflow: visible; }
             .ordini-testa {
                 display: flow-root; position: sticky; top: var(--testa-top, 0px); z-index: 5;
-                margin: -12px -26px 0; padding: 12px 26px 0; border-radius: 0 0 18px 18px;
+                margin: -12px -10px 0; padding: 12px 10px 0; border-radius: 0 0 18px 18px;
             }
             .ordini-testa.agganciata { background: rgb(26, 27, 58); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); }
             .ordini-testa .filters { margin-bottom: 14px; }
@@ -1767,7 +1767,7 @@
         .ordine-acapo, .solo-telefono { display: none; }
         @media (max-width: 900px) {
             .solo-telefono { display: inline; }
-            .ordine-scheda { padding: 10px 12px; margin-right: 8px; margin-bottom: 8px; }
+            .ordine-scheda { padding: 11px 12px; margin-bottom: 9px; }
             .ordine-scheda .ordine-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 8px; margin-bottom: 0; }
             /* numero, tessera e inquilino diventano celle della griglia: il badge non dipende piu' dal nome */
             .ordine-scheda .ordine-id { display: contents; }
@@ -1778,12 +1778,12 @@
             }
             .ordine-scheda .ordine-stato {
                 grid-row: 1; grid-column: 3; justify-self: end; box-sizing: border-box;
-                height: 24px; line-height: 22px; min-width: min(84px, 100%); max-width: 100%; padding: 0 9px;
-                font-size: 11px; letter-spacing: 0.2px; text-align: center; white-space: nowrap; text-overflow: ellipsis;
+                line-height: 1.4; min-width: min(6.9em, 100%); max-width: 100%; padding: 4px 8px;
+                font-size: 13px; letter-spacing: 0.2px; text-align: center; white-space: nowrap; text-overflow: ellipsis;
             }
-            .ordine-scheda .ordine-info { padding-left: 0 !important; gap: 0 10px; align-items: center; font-size: 13px; line-height: 1.55; }
+            .ordine-scheda .ordine-info { padding-left: 0 !important; gap: 0 10px; align-items: center; font-size: 16px; line-height: 1.55; }
             .ordine-scheda .ordine-acapo { display: block; flex: 0 0 100%; height: 0; }
-            .ordine-scheda .conferme-badge { font-size: 11.5px; padding: 0 7px; max-width: 100%; white-space: normal; }
+            .ordine-scheda .conferme-badge { font-size: 14px; padding: 0 7px; max-width: 100%; white-space: normal; }
             /* larghezza fissa: i secondi che scorrono non spostano la riga */
             .ordine-scheda .countdown-timer { display: inline-block; min-width: 6.6em; font-variant-numeric: tabular-nums; }
         }
@@ -1792,7 +1792,51 @@
         /* telefoni stretti: ci sta per intero anche VERIFICA_MANUALE */
         @media (max-width: 380px) {
             .ordine-scheda .ordine-head { column-gap: 6px; }
-            .ordine-scheda .ordine-stato { font-size: 10px; letter-spacing: 0; padding: 0 5px; }
+            .ordine-scheda .ordine-stato { font-size: 11.5px; letter-spacing: 0; padding: 4px 5px; }
+        }
+
+        /* === v154: SU TELEFONO SCHEDE PIU' LARGHE E TESTI PIU' GRANDI ===
+           Vale per tutte le viste della lista. Il dettaglio card (finestra) non cambia. */
+        .torna-su { display: none; }
+        @media (max-width: 900px) {
+            /* sotto resta lo spazio per il pulsante "Torna su": l'ultima scheda non viene mai coperta */
+            .card-ordini { min-width: 0; padding: 28px 12px calc(56px + env(safe-area-inset-bottom, 0px)); }
+            #ordiniList .ordine-item, #ordiniList .giorno-header { margin-right: 0; }
+            #ordiniList .ordine-id { font-size: 19px; }
+            #ordiniList .ordine-capo { -webkit-line-clamp: 4; line-clamp: 4; }
+            #ordiniList .ordine-item:not(.ordine-scheda) .ordine-id { min-width: 0; overflow-wrap: anywhere; }
+            #ordiniList .ordine-info { font-size: 16px; color: #c8d3e2; }
+            #ordiniList .ordine-id [style*="font-size:0.8"] { font-size: 16.5px !important; }
+            #ordiniList .ordine-id [style*="font-size:0.75em"] { font-size: 13px !important; }
+            #ordiniList .ordine-head [style*="font-size:0.85em"] { font-size: 15px !important; }
+            #ordiniList [style*="color:#94a3b8"] { color: #c8d3e2 !important; }
+            #ordiniList .giorno-header { font-size: 16px; }
+            #ordiniList .giorno-header .giorno-count { font-size: 14.5px; }
+            /* testata */
+            .ordini-header .card-title { font-size: 22px; }
+            .ordini-header .centralino-badge, .ordini-header .sync-status,
+            .ordini-header.stati-aperti [data-stato]:not([data-problema]) { font-size: 15px; }
+            .card-ordini .centralino-offline-warning { font-size: 15px; }
+            .filtri-toggle, .filtri-menu .filter-btn { font-size: 16.5px; }
+            #searchHelp { font-size: 13.5px !important; color: #a8b6c9 !important; }
+            #searchBox [style*="font-size:0.8"], #searchBox .search-filter-chip { font-size: 14.5px !important; }
+
+            /* "Torna su": sotto le finestre (z-index 1000), assente se ce n'e' una aperta */
+            .torna-su {
+                display: flex; align-items: center; justify-content: center; position: fixed; z-index: 900;
+                left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+                width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.55);
+                background: rgba(109, 40, 217, 0.88); color: #fff; font: bold 24px/1 sans-serif; cursor: pointer;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+                opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
+            }
+            .torna-su.visibile { opacity: 1; visibility: visible; }
+            body:has(.modal-overlay.active) .torna-su { display: none; }
+        }
+        @media (max-width: 380px) {
+            .ordini-header #lettoreBadge { font-size: 13.5px; }
+            #ordiniList .ordine-id { font-size: 18px; }
+            #ordiniList .ordine-info { font-size: 15.5px; }
         }
 
         .empty-state { 
@@ -2292,6 +2336,7 @@
                 </div>
             </div>
         </div>
+        <button type="button" class="torna-su" id="tornaSu" aria-label="Torna su">↑</button>
     </div>
     <div class="modal-overlay" id="modalAdmin"><div class="modal" style="max-width:550px"><div class="modal-title">⚙️ Amministrazione</div><div class="admin-section"><div class="admin-title">🔥 Firebase Realtime Database</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div style="font-size:0.9em;color:#94a3b8">Database: keycard-ricariche</div><div style="margin-top:8px;font-weight:bold" id="firebaseStatus">⏳ Connessione...</div></div><div style="font-size:0.8em;color:#94a3b8">Gli utenti sono sincronizzati su Firebase - tutti i dispositivi vedono gli stessi utenti</div></div><div class="admin-section"><div class="admin-title">🔗 Google Sheets (Backup)</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div style="font-size:0.9em;color:#94a3b8">Spreadsheet: keycard-ricariche</div><div style="margin-top:8px;font-weight:bold" id="connStatus">⏳ Connessione...</div></div><div style="font-size:0.8em;color:#94a3b8">Backup automatico su Google Sheets</div></div><div class="admin-section"><div class="admin-title">👥 Utenti (sincronizzati su Firebase)</div><div id="userList"></div><div class="add-form"><input type="text" id="newUser" placeholder="Username"><input type="password" id="newPass" placeholder="Password"><select id="newRole"><option value="operatore">Operatore</option><option value="admin">Amministratore</option></select><button class="btn-add" onclick="addUser()">➕ Aggiungi</button></div></div><div class="admin-section" id="canaleAdminSection"><div class="admin-title">🔀 Canale ricariche</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div id="canaleAdminStato" style="font-weight:bold">-</div><div id="canaleAdminDettagli" style="margin-top:6px;font-size:0.8em;color:#94a3b8"></div></div><div id="canaleDisattivo" style="display:none;padding:10px;border-radius:10px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;font-size:0.85em;margin-bottom:8px">Cambio canale non ancora attivato: serve il flag config/funzioni/interruttoreCanale = true su Firebase. Il badge mostra comunque il canale in uso.</div><div id="canaleControlli"><div class="form-group"><label>Motivo del cambio</label><input type="text" id="canaleMotivo" placeholder="es. prova supervisionata"></div><div class="form-group"><label id="canaleConfLabel">Per confermare scrivi il canale di destinazione</label><input type="text" id="canaleConf" autocomplete="off" oninput="aggiornaCanaleAdmin()"></div><button class="btn-add" id="btnCambiaCanale" style="width:100%" onclick="richiediCambioCanale()">Cambia canale</button></div><div style="margin-top:12px;font-size:0.85em;color:#94a3b8">Ultimi cambi richiesti</div><div id="canaleStorico" style="font-size:0.8em;color:#cbd5e1;margin-top:4px"></div></div><div class="admin-section"><div class="admin-title">🔐 Password vecchie (in chiaro)</div><div id="pwdVecchieInfo" style="font-size:0.85em;color:#cbd5e1;margin-bottom:8px">-</div><button class="btn-add" id="btnElimPwd" style="width:100%" onclick="eliminaPasswordVecchie()">Elimina password vecchie</button><div style="margin-top:6px;font-size:0.75em;color:#94a3b8">Toglie il campo password in chiaro solo agli utenti che hanno già la password con hash. Dopo questo, i dispositivi con pannello v144 in cache non entrano più.</div></div><div class="admin-section"><div class="admin-title">🗑️ Cache Locale</div><button class="btn-add" style="width:100%;background:linear-gradient(135deg, rgba(239,68,68,0.8), rgba(220,38,38,0.8))" onclick="clearCache()">🗑️ Cancella Cache Ordini</button><div style="margin-top:8px;font-size:0.85em;color:#94a3b8">Rimuove ordini salvati localmente e ricarica</div></div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalAdmin')">Chiudi</button></div></div></div>
     <div class="modal-overlay" id="modalConferma"><div class="modal"><div class="modal-title">📤 Conferma Ordine</div><div id="confermaContent"></div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalConferma')">Annulla</button><button class="modal-btn modal-btn-confirm" onclick="inviaOrdine()">✓ Conferma</button></div></div></div>
@@ -3248,7 +3293,10 @@ function listaScorsa() {
 }
 function scorrimentoPagina() {
     if (!currentUser || !listaInPagina()) return;
-    document.getElementById('ordiniTesta').classList.toggle('agganciata', listaScorsa() > 0);
+    const scorsa = listaScorsa(), vv = window.visualViewport;
+    const tastiera = !!vv && vv.height * vv.scale < window.innerHeight * 0.75;
+    document.getElementById('ordiniTesta').classList.toggle('agganciata', scorsa > 0);
+    document.getElementById('tornaSu').classList.toggle('visibile', scorsa > 8 && !tastiera);   // v154
     if (!loadingMore && document.getElementById('ordiniList').getBoundingClientRect().bottom < window.innerHeight + 300) loadMore();
 }
 // Testata piu' alta del 70% dello schermo (stati aperti, ricerca, telefono in orizzontale): si aggancia
@@ -3257,8 +3305,17 @@ function misuraTestata() {
     const testa = document.getElementById('ordiniTesta');
     testa.style.setProperty('--testa-top', Math.min(0, Math.round(document.documentElement.clientHeight * 0.7 - testa.offsetHeight)) + 'px');
 }
+// v154 - in cima alla pagina. Da lontano salta prima a due schermate dall'inizio: l'animazione resta
+// breve anche con liste lunghissime.
+function tornaSu() {
+    const vicino = window.innerHeight * 2, fermo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fermo && window.scrollY > vicino) window.scrollTo(0, vicino);
+    window.scrollTo({ top: 0, behavior: fermo ? 'auto' : 'smooth' });
+}
 function initScorrimentoTelefono() {
     window.addEventListener('scroll', scorrimentoPagina, { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', scorrimentoPagina);
+    document.getElementById('tornaSu').addEventListener('click', tornaSu);
     window.addEventListener('resize', misuraTestata);
     if (window.ResizeObserver) new ResizeObserver(misuraTestata).observe(document.getElementById('ordiniTesta'));
 }

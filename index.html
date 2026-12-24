@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v150</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v151</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -1297,6 +1297,65 @@
             opacity: 1;
         }
         
+        /* === v151: ORDINI SU TELEFONO (stesso breakpoint mobile, 900px) ===
+           Desktop: i due pulsanti nuovi sono nascosti e .filtri-menu e' trasparente al layout. */
+        .stati-btn, .filtri-toggle { display: none; }
+        .filtri-menu { display: contents; }
+        @media (max-width: 900px) {
+            /* Riga 1: titolo + "Online" (oppure i badge con un problema). Riga 2: lettore. */
+            .ordini-header { justify-content: flex-end; gap: 10px 8px; }
+            .ordini-header .card-title { margin-right: auto !important; }
+            .ordini-header .centralino-badge { margin-left: 0 !important; max-width: 100%; white-space: normal; order: 1; }
+            .ordini-header .stati-btn { display: inline-flex; font-family: inherit; cursor: pointer; }
+            .ordini-header .stati-btn::after { content: '▾'; }
+            .ordini-header.stati-aperti .stati-btn::after { content: '▴'; }
+            .ordini-header.con-problemi .stati-btn { display: none; }
+            .ordini-header [data-stato]:not([data-problema]) { display: none; }
+            .ordini-header [data-problema] { order: 1; cursor: pointer; }
+            /* area di tocco di almeno 44px senza ingrandire i badge */
+            .ordini-header .stati-btn, .ordini-header [data-problema] { position: relative; }
+            .ordini-header .stati-btn::before, .ordini-header [data-problema]::before { content: ''; position: absolute; inset: -8px 0; }
+            /* elenco aperto: uno stato per riga, fra la riga 1 e il lettore */
+            .ordini-header.stati-aperti [data-stato]:not([data-problema]) { display: flex; flex: 1 0 100%; order: 2; padding: 9px 14px; border-radius: 14px; font-size: 13px; }
+            .ordini-header #lettoreBadge { flex: 1 0 100%; order: 3; justify-content: center; text-align: center; padding: 9px 10px; }
+
+            /* Filtri: un solo pulsante con il filtro attivo + la lente. z-index sopra .ordini-list */
+            .filters { flex-wrap: nowrap; z-index: 5; }
+            .filtri-toggle {
+                display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 18px;
+                border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 22px;
+                background: rgba(255, 255, 255, 0.15); color: #fff;
+                font-family: inherit; font-size: 0.95em; cursor: pointer;
+            }
+            .filtri-toggle::after { content: '▾'; }
+            .filters.aperto .filtri-toggle::after { content: '▴'; }
+            #btnSearch { flex: 0 0 auto; min-width: 56px; min-height: 44px; border-radius: 22px; }
+            .filtri-menu {
+                display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+                flex-direction: column; gap: 4px; padding: 8px;
+                background: rgb(30, 41, 59); border: 1px solid var(--glass-border);
+                border-radius: 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            }
+            .filters.aperto .filtri-menu { display: flex; }
+            .filtri-menu .filter-btn {
+                display: flex; align-items: center; justify-content: space-between;
+                min-height: 44px; padding: 8px 14px; border-color: transparent; border-radius: 12px;
+                background: transparent; box-shadow: none; font-size: 0.95em; text-align: left;
+                backdrop-filter: none; -webkit-backdrop-filter: none;
+            }
+            .filtri-menu .filter-btn::before { display: none; }
+            .filtri-menu .filter-btn:hover { transform: none; }
+            .filtri-menu .filter-btn.active { background: rgba(139, 92, 246, 0.4); border-color: rgba(139, 92, 246, 0.6); }
+            .filtri-menu .filter-btn.active::after { content: '✓'; }
+            /* .card taglia cio' che esce: con lista corta fa posto al menu */
+            .filters.aperto ~ .ordini-list { min-height: 310px; }
+            /* iOS manda il click "fuori" solo su elementi con cursor:pointer */
+            html.menu-ordini-aperto body { cursor: pointer; }
+        }
+        @media (max-width: 380px) { .ordini-header #lettoreBadge { font-size: 12px; padding: 9px 6px; } }
+        html.lite-mode .filtri-toggle { background: rgba(139, 92, 246, 0.5) !important; }
+
         /* === ORDINI LIST === */
         .ordini-list { 
             max-height: 480px; 
@@ -2170,9 +2229,9 @@
                     <button class="btn-submit" onclick="verificaOrdine()">📤 INVIA ORDINE</button>
                 </div>
                 <div class="card">
-                    <div class="ordini-header"><div class="card-title" style="margin:0">📋 Ordini</div><span id="centralinoBadge" class="centralino-badge unknown" title="Stato centralino non ancora ricevuto">⚪ Lavanderia ?</span><span id="lettoreBadge" class="centralino-badge unknown" title="Stato lettore non ancora ricevuto" style="margin-left:6px;display:none">⚪ Lettore ?</span><span id="botBadge" class="centralino-badge unknown" title="Stato bot non ancora ricevuto" style="margin-left:6px">⚪ Bot ?</span><span id="canaleBadge" class="centralino-badge canale-sherlock" title="Canale ricariche" style="margin-left:6px">Canale: SHERLOCK</span><span id="scatolinaBadge" class="centralino-badge unknown" title="Stato scatolina non ancora ricevuto" style="margin-left:6px">⚪ Scatolina ?</span><div class="sync-status"><div class="sync-dot" id="syncDot"></div><span id="syncTxt">Sincronizzato</span></div></div>
+                    <div class="ordini-header"><div class="card-title" style="margin:0">📋 Ordini</div><button type="button" id="statiBtn" class="centralino-badge online stati-btn" aria-expanded="false" aria-label="Online: mostra tutti gli stati">🟢 Online</button><span id="centralinoBadge" data-stato="lavanderia" class="centralino-badge unknown" title="Stato centralino non ancora ricevuto">⚪ Lavanderia ?</span><span id="lettoreBadge" class="centralino-badge unknown" title="Stato lettore non ancora ricevuto" style="margin-left:6px;display:none">⚪ Lettore ?</span><span id="botBadge" data-stato="bot" class="centralino-badge unknown" title="Stato bot non ancora ricevuto" style="margin-left:6px">⚪ Bot ?</span><span id="canaleBadge" data-stato="canale" class="centralino-badge canale-sherlock" title="Canale ricariche" style="margin-left:6px">Canale: SHERLOCK</span><span id="scatolinaBadge" data-stato="scatolina" class="centralino-badge unknown" title="Stato scatolina non ancora ricevuto" style="margin-left:6px">⚪ Scatolina ?</span><div class="sync-status" data-stato="sync"><div class="sync-dot" id="syncDot"></div><span id="syncTxt">Sincronizzato</span></div></div>
                     <div id="centralinoOfflineWarning" class="centralino-offline-warning" style="display:none">⚠️ Le ricariche potranno essere eseguite quando il centralino tornerà online</div>
-                    <div class="filters"><button class="filter-btn active" onclick="setFilter('all')" data-f="all">Tutti (48h)</button><button class="filter-btn" onclick="setFilter('pending')" data-f="pending">Pendenti</button><button class="filter-btn" onclick="setFilter('registro')" data-f="registro">Registro</button><button class="filter-btn" onclick="setFilter('eventi')" data-f="eventi" id="btnEventi">Eventi</button><button class="filter-btn" onclick="setFilter('dimenticate')" data-f="dimenticate" id="btnDimenticate">🟠 Card Dimenticate</button><button class="filter-btn" onclick="setFilter('card')" data-f="card" id="btnCard">💳 Card</button><button class="filter-btn" onclick="toggleSearch()" id="btnSearch">🔍</button></div>
+                    <div class="filters"><button type="button" class="filtri-toggle" id="filtriToggle" aria-haspopup="true" aria-expanded="false" aria-controls="filtriMenu"><span id="filtriEtichetta">Tutti (48h)</span></button><div class="filtri-menu" id="filtriMenu"><button class="filter-btn active" onclick="setFilter('all')" data-f="all">Tutti (48h)</button><button class="filter-btn" onclick="setFilter('pending')" data-f="pending">Pendenti</button><button class="filter-btn" onclick="setFilter('registro')" data-f="registro">Registro</button><button class="filter-btn" onclick="setFilter('eventi')" data-f="eventi" id="btnEventi">Eventi</button><button class="filter-btn" onclick="setFilter('dimenticate')" data-f="dimenticate" id="btnDimenticate">🟠 Card Dimenticate</button><button class="filter-btn" onclick="setFilter('card')" data-f="card" id="btnCard">💳 Card</button></div><button class="filter-btn" onclick="toggleSearch()" id="btnSearch">🔍</button></div>
                     <div id="searchBox" style="display:none;margin-top:10px"><div style="display:flex;gap:8px"><input type="text" id="searchInput" placeholder="#8 lav asc :4" oninput="doSearch()" style="flex:1;padding:12px;border-radius:12px"><button onclick="clearSearch()" style="padding:12px 18px">✖</button></div><div id="searchHelp" style="margin-top:6px;font-size:0.75em;color:#64748b;line-height:1.4">💡 <b>#8</b>=card 8 | <b>lav</b>=lavatrice | <b>asc</b>=asciugatrice | <b>:4</b>=selezione 4 | <b>#8 lav</b>=combinazione</div><div id="searchFiltersRegistro" style="display:none;margin-top:10px"><div style="font-size:0.8em;color:#94a3b8;margin-bottom:6px">Filtra per stato:</div><div style="display:flex;flex-wrap:wrap;gap:6px"><label class="search-filter-chip"><input type="checkbox" value="done" onchange="updateSearchFilters()" checked><span>✅ DONE</span></label><label class="search-filter-chip"><input type="checkbox" value="canceled" onchange="updateSearchFilters()" checked><span>❌ CANCELED</span></label><label class="search-filter-chip"><input type="checkbox" value="failed" onchange="updateSearchFilters()" checked><span>⚠️ FAILED</span></label><label class="search-filter-chip"><input type="checkbox" value="expired" onchange="updateSearchFilters()" checked><span>⏰ EXPIRED</span></label><label class="search-filter-chip"><input type="checkbox" value="verifica_manuale" onchange="updateSearchFilters()" checked><span>🔎 VERIFICA_MANUALE</span></label></div></div><div id="searchFiltersEventi" style="display:none;margin-top:10px"><div style="font-size:0.8em;color:#94a3b8;margin-bottom:6px">Filtra per tipo:</div><div style="display:flex;flex-wrap:wrap;gap:6px"><label class="search-filter-chip green"><input type="checkbox" value="ricarica" onchange="updateSearchFilters()" checked><span>💰 Ricarica</span></label><label class="search-filter-chip red"><input type="checkbox" value="scarico" onchange="updateSearchFilters()" checked><span>📤 Scarico</span></label><label class="search-filter-chip purple"><input type="checkbox" value="vendita" onchange="updateSearchFilters()" checked><span>🧺 Utilizzo</span></label><label class="search-filter-chip blue"><input type="checkbox" value="altro" onchange="updateSearchFilters()" checked><span>📊 Altro</span></label></div></div><div style="margin-top:8px;display:flex;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.85em;color:#94a3b8"><input type="checkbox" id="searchAllTimeCheck" onchange="toggleSearchAllTime()" style="width:18px;height:18px;cursor:pointer"><span>Cerca su tutto (default: ultimi 30 giorni)</span></label></div></div>
                     <div class="ordini-list" id="ordiniList"><div class="empty-state"><div class="empty-icon">📂</div><p>Nessun ordine</p></div></div>
                 </div>
@@ -2616,6 +2675,7 @@ function setupFirebaseListeners() {
     const modoRef = db.ref('sistema/modo_ricariche/' + CANALE_DEVICE);
     modoRef.on('value', (snapshot) => {
         modoRicaricheData = snapshot.val();
+        canaleRicevuto = true;   // v151
         updateCanaleBadge();
         aggiornaCanaleAdmin();
         updateLettoreBadge();   // v150: in LOCALE la presenza arriva dalla scatolina
@@ -3059,6 +3119,98 @@ function updateCentralinoBadge(data) {
     }
 }
 
+// ==================== ORDINI SU TELEFONO (v151) ====================
+// Sotto i 900px gli stati stanno in un solo pulsante "Online"; se qualcosa non e' a posto al suo
+// posto si vedono i badge interessati. Gli elementi sono gli stessi del desktop: qui si marcano
+// soltanto (data-problema), aspetto e testo restano decisi dalle funzioni update*Badge.
+let canaleRicevuto = false;   // il badge canale nasce "SHERLOCK": prima del primo dato non vale come "a posto"
+const STATI_A_POSTO = {
+    lavanderia: ['online'],
+    bot: ['online'],
+    canale: ['canale-locale', 'canale-sherlock'],
+    scatolina: ['online'],
+    sync: ['sincronizzato']
+};
+// Pura. stati = [{ nome, stato, nascosto }] -> { online, problemi: [nomi] }.
+// Conta come "a posto" solo cio' che e' in elenco: sconosciuto, in caricamento o mai visto = problema.
+// Un badge nascosto apposta non conta; se non c'e' niente da valutare non si dice "Online".
+function riassuntoStati(stati) {
+    const visibili = stati.filter(s => !s.nascosto);
+    const problemi = visibili.filter(s => !(STATI_A_POSTO[s.nome] || []).includes(s.stato)).map(s => s.nome);
+    return { online: visibili.length > 0 && problemi.length === 0, problemi };
+}
+// Pura. filtri = [{ f, testo }] -> testo del pulsante per il filtro attivo.
+function etichettaFiltro(filtri, attivo) {
+    const x = filtri.find(b => b.f === attivo);
+    return x ? x.testo.trim() : 'Filtri';
+}
+function leggiStatoBadge(el) {
+    const nome = el.dataset.stato;
+    let stato = el.className.replace('centralino-badge', '').trim();
+    if (nome === 'sync') stato = document.getElementById('syncDot').classList.contains('syncing') ? 'syncing' : 'sincronizzato';
+    if (nome === 'canale' && !canaleRicevuto) stato = 'in-attesa';
+    return { nome, stato, nascosto: el.style.display === 'none' };
+}
+const mqTelefono = window.matchMedia('(max-width: 900px)');
+function aggiornaStatiTelefono() {
+    const testata = document.querySelector('.ordini-header');
+    const badge = [...testata.querySelectorAll('[data-stato]')];
+    const r = riassuntoStati(badge.map(leggiStatoBadge));
+    const aperti = String(testata.classList.contains('stati-aperti'));
+    testata.classList.toggle('con-problemi', r.problemi.length > 0);
+    document.getElementById('statiBtn').setAttribute('aria-expanded', aperti);
+    badge.forEach(el => {
+        const problema = r.problemi.includes(el.dataset.stato);
+        el.toggleAttribute('data-problema', problema);
+        // su telefono il badge col problema prende il posto del pulsante "Online"
+        if (problema && mqTelefono.matches) { el.setAttribute('role', 'button'); el.tabIndex = 0; el.setAttribute('aria-expanded', aperti); }
+        else ['role', 'tabindex', 'aria-expanded'].forEach(a => el.removeAttribute(a));
+    });
+}
+function apriStati(si) {
+    document.querySelector('.ordini-header').classList.toggle('stati-aperti', si);
+    aggiornaStatiTelefono();
+    segnaMenuOrdini();
+}
+function apriFiltri(si) {
+    document.querySelector('.filters').classList.toggle('aperto', si);
+    document.getElementById('filtriToggle').setAttribute('aria-expanded', String(si));
+    segnaMenuOrdini();
+}
+function segnaMenuOrdini() {
+    document.documentElement.classList.toggle('menu-ordini-aperto', !!document.querySelector('.ordini-header.stati-aperti, .filters.aperto'));
+}
+function aggiornaEtichettaFiltro() {
+    const filtri = [...document.querySelectorAll('#filtriMenu .filter-btn')].map(b => ({ f: b.dataset.f, testo: b.textContent }));
+    document.getElementById('filtriEtichetta').textContent = etichettaFiltro(filtri, filter);
+}
+function initOrdiniTelefono() {
+    const testata = document.querySelector('.ordini-header'), filtri = document.querySelector('.filters');
+    const alterna = () => apriStati(!testata.classList.contains('stati-aperti'));
+    document.getElementById('statiBtn').addEventListener('click', alterna);
+    testata.querySelectorAll('[data-stato]').forEach(el => {
+        const premuto = () => { if (mqTelefono.matches && el.hasAttribute('data-problema')) alterna(); };
+        el.addEventListener('click', premuto);
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); premuto(); } });
+    });
+    document.getElementById('filtriToggle').addEventListener('click', () => apriFiltri(!filtri.classList.contains('aperto')));
+    document.getElementById('filtriMenu').addEventListener('click', e => { if (e.target.closest('.filter-btn')) apriFiltri(false); });
+    document.addEventListener('click', e => {
+        if (testata.classList.contains('stati-aperti') && !e.target.closest('#statiBtn, .ordini-header [data-stato]')) apriStati(false);
+        if (filtri.classList.contains('aperto') && !e.target.closest('#filtriToggle, #filtriMenu')) apriFiltri(false);
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (testata.classList.contains('stati-aperti')) apriStati(false);
+        if (filtri.classList.contains('aperto')) { apriFiltri(false); document.getElementById('filtriToggle').focus(); }
+    });
+    // Ogni cambio di classe/visibilita' di un badge aggiorna il riassunto, da qualunque parte arrivi.
+    const oss = new MutationObserver(aggiornaStatiTelefono);
+    testata.querySelectorAll('[data-stato], #syncDot').forEach(el => oss.observe(el, { attributes: true, attributeFilter: ['class', 'style'] }));
+    mqTelefono.addEventListener('change', aggiornaStatiTelefono);
+    aggiornaStatiTelefono();
+    aggiornaEtichettaFiltro();
+}
 // Firebase: Nuovo ordine
 async function firebaseNuovoOrdine(ordine) {
     if (!db) return null;
@@ -3964,7 +4116,7 @@ function loadMore(){
   }
   if(filter==='registro'&&registroHasMore){loadingMore=true;registroLoaded+=20;render();loadingMore=false;}
 }
-function setFilter(f){filter=f;eventiLoaded=20;registroLoaded=20;if(f==='card')eventiFull=null;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.f===f));updateSearchFiltersVisibility();render();}
+function setFilter(f){filter=f;eventiLoaded=20;registroLoaded=20;if(f==='card')eventiFull=null;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.f===f));aggiornaEtichettaFiltro();updateSearchFiltersVisibility();render();}
 function updateSearchFiltersVisibility(){const boxR=document.getElementById('searchFiltersRegistro');const boxE=document.getElementById('searchFiltersEventi');if(boxR)boxR.style.display=filter==='registro'?'block':'none';if(boxE)boxE.style.display=filter==='eventi'?'block':'none';}
 function updateSearchFilters(){if(filter==='registro'){searchFiltersRegistro=[];document.querySelectorAll('#searchFiltersRegistro input:checked').forEach(cb=>searchFiltersRegistro.push(cb.value));}else if(filter==='eventi'){searchFiltersEventi=[];document.querySelectorAll('#searchFiltersEventi input:checked').forEach(cb=>searchFiltersEventi.push(cb.value));}eventiLoaded=20;registroLoaded=20;render();}
 function toggleSearch(){const box=document.getElementById('searchBox');const visible=box.style.display==='none';box.style.display=visible?'block':'none';document.getElementById('btnSearch').classList.toggle('active',visible);if(visible){document.getElementById('searchInput').focus();updateSearchFiltersVisibility();}else{document.getElementById('searchInput').value='';searchText='';searchAllTime=false;document.getElementById('searchAllTimeCheck').checked=false;render();}}
@@ -4009,6 +4161,7 @@ function openModal(id){document.getElementById(id).classList.add('active');if(id
 function closeModal(id){document.getElementById(id).classList.remove('active');}
 function showAlert(msg,type){const a=document.getElementById('alertBox');a.className=`alert alert-${type} show`;a.innerHTML=msg.replace(/\n/g,'<br>');setTimeout(()=>a.classList.remove('show'),3000);}
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('active');}));
+initOrdiniTelefono();
 </script>
 </body>
 </html>

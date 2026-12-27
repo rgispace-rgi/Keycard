@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v160</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v161</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -83,6 +83,7 @@
         html.lite-mode .ordine-item.done { background: rgba(34, 197, 94, 0.3) !important; }
         html.lite-mode .ordine-item.failed, html.lite-mode .ordine-item.canceled { background: rgba(239, 68, 68, 0.3) !important; }
         html.lite-mode .ordine-item.expired { background: rgba(251, 146, 60, 0.3) !important; }
+        html.lite-mode .ordine-item.verifica_manuale { background: rgba(234, 88, 12, 0.32) !important; }
         html.lite-mode .filter-btn.active { background: rgba(139, 92, 246, 0.5) !important; }
         html.lite-mode .action-btn { background: linear-gradient(135deg, rgba(139, 92, 246, 0.7), rgba(109, 40, 217, 0.7)) !important; }
         html.lite-mode .btn-submit { background: linear-gradient(135deg, rgba(74, 222, 128, 0.6), rgba(34, 197, 94, 0.6)) !important; }
@@ -101,6 +102,7 @@
         html.lite-mode .ordine-item[style*="rgba(239,68,68"] { background: rgba(239, 68, 68, 0.25) !important; }
         html.lite-mode .ordine-item[style*="rgba(168,85,247"] { background: rgba(168, 85, 247, 0.25) !important; }
         html.lite-mode .ordine-item[style*="rgba(59,130,246"] { background: rgba(59, 130, 246, 0.25) !important; }
+        html.lite-mode .ordine-item[style*="rgba(251,146,60"] { background: rgba(251, 146, 60, 0.25) !important; }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -1461,19 +1463,19 @@
             pointer-events: none;
         }
         
-        /* Riflesso speculare superiore - ridotto */
+        /* Riflesso superiore (v161): largo quanto la riga, gli angoli li taglia l'overflow */
         .ordine-item::after {
             content: '';
             position: absolute;
             top: 0;
-            left: 5%;
-            width: 90%;
+            left: 0;
+            right: 0;
             height: 35%;
             background: linear-gradient(180deg, 
                 rgba(255,255,255,0.15) 0%, 
+                rgba(255,255,255,0.05) 55%, 
                 transparent 100%);
             pointer-events: none;
-            border-radius: 14px 14px 50% 50%;
         }
         
         .ordine-item:hover { 
@@ -1760,31 +1762,34 @@
             flex-wrap: wrap;
         }
         
-        /* === v152: SCHEDE ORDINE COMPATTE (v158: anche su desktop, disposizione piu' sotto) ===
+        /* === v152: SCHEDE ORDINE COMPATTE SU TELEFONO (v161: su desktop le righe di sempre) ===
            Solo .ordine-scheda (Tutti, Pendenti, Registro): Eventi, Card e Dimenticate non cambiano.
            Riga 1 numero + tessera + stato, riga 2 inquilino/unita', riga 3 importo + data e ora,
            riga 4 chi, canale, conferme (o conto alla rovescia). */
-        .ordine-scheda { padding: 11px 12px; margin-bottom: 9px; }
-        .ordine-scheda .ordine-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 8px; margin-bottom: 0; }
-        /* numero, tessera e inquilino diventano celle della griglia: il badge non dipende piu' dal nome */
-        .ordine-scheda .ordine-id { display: contents; }
-        .ordine-scheda .ordine-id > span { margin-left: 0 !important; }
-        .ordine-scheda .ordine-capo {
-            grid-row: 2; grid-column: 1 / -1; margin-top: 3px; line-height: 1.4;
-            display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere;
+        .ordine-acapo { display: none; }
+        @media (max-width: 900px) {
+            .ordine-scheda { padding: 11px 12px; margin-bottom: 9px; }
+            .ordine-scheda .ordine-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 8px; margin-bottom: 0; }
+            /* numero, tessera e inquilino diventano celle della griglia: il badge non dipende piu' dal nome */
+            .ordine-scheda .ordine-id { display: contents; }
+            .ordine-scheda .ordine-id > span { margin-left: 0 !important; }
+            .ordine-scheda .ordine-capo {
+                grid-row: 2; grid-column: 1 / -1; margin-top: 3px; line-height: 1.4;
+                display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere;
+            }
+            .ordine-scheda .ordine-stato {
+                grid-row: 1; grid-column: 3; justify-self: end; box-sizing: border-box;
+                line-height: 1.4; min-width: min(6.9em, 100%); max-width: 100%; padding: 4px 8px;
+                font-size: 13px; letter-spacing: 0.2px; text-align: center; white-space: nowrap; text-overflow: ellipsis;
+            }
+            .ordine-scheda .ordine-info { padding-left: 0 !important; gap: 0 10px; align-items: center; font-size: 16px; line-height: 1.55; }
+            .ordine-scheda .ordine-acapo { display: block; flex: 0 0 100%; height: 0; }
+            .ordine-scheda .conferme-badge { font-size: 14px; padding: 0 7px; max-width: 100%; white-space: normal; }
+            /* larghezza fissa: i secondi che scorrono non spostano la riga */
+            .ordine-scheda .countdown-timer { display: inline-block; min-width: 6.6em; font-variant-numeric: tabular-nums; }
         }
-        .ordine-scheda .ordine-stato {
-            grid-row: 1; grid-column: 3; justify-self: end; box-sizing: border-box;
-            line-height: 1.4; min-width: min(6.9em, 100%); max-width: 100%; padding: 4px 8px;
-            font-size: 13px; letter-spacing: 0.2px; text-align: center; white-space: nowrap; text-overflow: ellipsis;
-        }
-        .ordine-scheda .ordine-info { padding-left: 0 !important; gap: 0 10px; align-items: center; font-size: 16px; line-height: 1.55; }
-        .ordine-scheda .ordine-acapo { display: block; flex: 0 0 100%; height: 0; }
-        .ordine-scheda .conferme-badge { font-size: 14px; padding: 0 7px; max-width: 100%; white-space: normal; }
-        /* larghezza fissa: i secondi che scorrono non spostano la riga */
-        .ordine-scheda .countdown-timer { display: inline-block; min-width: 6.6em; font-variant-numeric: tabular-nums; }
-        /* dal tablet in su: righe 3 e 4 stanno su una sola */
-        @media (min-width: 600px) { .ordine-scheda .ordine-acapo { display: none; } }
+        /* tablet o telefono in orizzontale: righe 3 e 4 stanno su una sola */
+        @media (min-width: 600px) and (max-width: 900px) { .ordine-scheda .ordine-acapo { display: none; } }
         /* telefoni stretti: ci sta per intero anche VERIFICA_MANUALE */
         @media (max-width: 380px) {
             .ordine-scheda .ordine-head { column-gap: 6px; }
@@ -1792,20 +1797,22 @@
         }
 
         /* === v154: SCHEDE PIU' LARGHE, TESTI PIU' GRANDI, "TORNA SU" (v158: anche su desktop) ===
-           Vale per tutte le viste della lista. Il dettaglio card (finestra) non cambia. */
+           Le righe della lista cambiano solo su telefono (v161). Il dettaglio card (finestra) non cambia. */
         /* sotto resta lo spazio per il pulsante "Torna su": l'ultima scheda non viene mai coperta */
         .card-ordini { min-width: 0; padding: 28px 12px calc(56px + env(safe-area-inset-bottom, 0px)); }
-        #ordiniList .ordine-item, #ordiniList .giorno-header { margin-right: 0; }
-        #ordiniList .ordine-id { font-size: 19px; }
-        #ordiniList .ordine-capo { -webkit-line-clamp: 4; line-clamp: 4; }
-        #ordiniList .ordine-item:not(.ordine-scheda) .ordine-id { min-width: 0; overflow-wrap: anywhere; }
-        #ordiniList .ordine-info { font-size: 16px; color: #c8d3e2; }
-        #ordiniList .ordine-id [style*="font-size:0.8"] { font-size: 16.5px !important; }
-        #ordiniList .ordine-id [style*="font-size:0.75em"] { font-size: 13px !important; }
-        #ordiniList .ordine-head [style*="font-size:0.85em"] { font-size: 15px !important; }
-        #ordiniList [style*="color:#94a3b8"] { color: #c8d3e2 !important; }
-        #ordiniList .giorno-header { font-size: 16px; }
-        #ordiniList .giorno-header .giorno-count { font-size: 14.5px; }
+        @media (max-width: 900px) {
+            #ordiniList .ordine-item, #ordiniList .giorno-header { margin-right: 0; }
+            #ordiniList .ordine-id { font-size: 19px; }
+            #ordiniList .ordine-capo { -webkit-line-clamp: 4; line-clamp: 4; }
+            #ordiniList .ordine-item:not(.ordine-scheda) .ordine-id { min-width: 0; overflow-wrap: anywhere; }
+            #ordiniList .ordine-info { font-size: 16px; color: #c8d3e2; }
+            #ordiniList .ordine-id [style*="font-size:0.8"] { font-size: 16.5px !important; }
+            #ordiniList .ordine-id [style*="font-size:0.75em"] { font-size: 13px !important; }
+            #ordiniList .ordine-head [style*="font-size:0.85em"] { font-size: 15px !important; }
+            #ordiniList [style*="color:#94a3b8"] { color: #c8d3e2 !important; }
+            #ordiniList .giorno-header { font-size: 16px; }
+            #ordiniList .giorno-header .giorno-count { font-size: 14.5px; }
+        }
         /* testata */
         .ordini-header .card-title { font-size: 24px; line-height: 34px; font-weight: 800; }
         .card-nuovo .card-title { font-weight: 800; }
@@ -2033,9 +2040,11 @@
             /* la finestra aperta toglie la barra di scorrimento: il suo spazio resta, la pagina non si sposta */
             html:has(.modal-overlay.active) { scrollbar-gutter: stable; background: #0a0a1a; }
             html { scrollbar-color: rgba(255, 255, 255, 0.35) #0a0a1a; }
-            .container { max-width: 1800px; }
-            .main-grid { grid-template-columns: clamp(320px, 31%, 400px) minmax(0, 1fr); }
-            .card-ordini { padding-left: 20px; padding-right: 20px; }
+            .main-grid { grid-template-columns: 400px minmax(0, 1fr); }
+            .card-ordini { padding-left: 28px; padding-right: 28px; }
+            /* v161: righe della lista come sempre; un nome lungo va a capo e non schiaccia il badge di stato */
+            .ordine-id { min-width: 0; overflow-wrap: anywhere; }
+            .ordine-stato { flex: none; align-self: flex-start; white-space: nowrap; }
 
             /* v159: titolo a sinistra, lettore al centro esatto (colonne ai lati uguali), "Online" o i problemi a destra */
             .ordini-header { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(calc(100% - 290px)) minmax(0, 1fr); gap: 10px 12px; }
@@ -2056,8 +2065,6 @@
             /* v160: i pulsanti dei filtri sono quelli di sempre (v157), qui solo lo spazio sotto */
             .ordini-testa .filters { margin-bottom: 18px; }
 
-            #ordiniList .ordine-item { padding: 10px 14px; margin-bottom: 8px; }
-
             /* movimenti della card su una riga: nome, importo e credito, data */
             #modalCard .modal { max-width: 720px !important; height: calc(100% - 32px); }
             .card-scorri { padding: 0 20px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
@@ -2065,9 +2072,11 @@
             .card-testa, .card-filtri { margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
             #cronologiaCardLista .ordine-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 9px 14px; margin-bottom: 6px !important; }
             #cronologiaCardLista .ordine-head { display: contents; }
-            #cronologiaCardLista .ordine-id { flex: 1 1 190px; font-size: 17px; }
+            #cronologiaCardLista .ordine-id { flex: 1 1 190px; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             #cronologiaCardLista .ordine-info { flex: 0 0 200px; order: 1; }
             #cronologiaCardLista .ordine-id + span { order: 2; margin: 0; flex: 0 0 195px; text-align: right; }
+            /* v161: "Non fatta" alta come le altre; chi l'ha inserita e' nel suggerimento e nel dettaglio */
+            #cronologiaCardLista .nonfatta-chi { display: none; }
         }
         /* il modulo resta fermo accanto agli ordini, se la finestra e' abbastanza alta da contenerlo */
         @media (min-width: 901px) and (min-height: 540px) { .card-nuovo { position: sticky; top: 12px; } }
@@ -2081,28 +2090,8 @@
             .ordini-header:has([data-problema]:not([data-stato='sync']), #lettoreBadge:not(.lettore-vuoto)) :is(.stati-gruppo, .stati-btn) { grid-column: 2; }
         }
         /* piu' problemi, o un problema con la tessera nel lettore: i badge vanno in fila sulla riga sotto */
-        @media (min-width: 1280px) and (max-width: 1799px) {
+        @media (min-width: 1280px) {
             .ordini-header:is(:has([data-problema] ~ [data-problema]), :has([data-problema]:not([data-stato='sync'])):has(#lettoreBadge:not(.lettore-vuoto))) .stati-gruppo { grid-row: 2; grid-column: 1 / -1; }
-        }
-        /* finestra stretta: l'ordine resta su tre righe */
-        @media (min-width: 901px) and (max-width: 1099px) { #ordiniList .ordine-scheda .ordine-info { gap: 0 9px; font-size: 15px; } }
-        /* c'e' posto: inquilino e unita' sulla prima riga */
-        @media (min-width: 1100px) {
-            .ordine-scheda .ordine-head { grid-template-columns: auto auto minmax(0, 1fr) auto; column-gap: 12px; }
-            .ordine-scheda .ordine-capo { grid-row: 1; grid-column: 3; margin-top: 0; }
-            .ordine-scheda .ordine-stato { grid-column: 4; }
-            /* importo e data in colonna fra una scheda e l'altra */
-            .ordine-scheda .ordine-info { gap: 0 12px; }
-            .ordine-scheda .ordine-info > span:nth-child(1) { min-width: 58px; }
-            .ordine-scheda .ordine-info > span:nth-child(2) { min-width: 155px; }
-        }
-        /* schermi grandi: tutto l'ordine su una riga, con le colonne allineate fra una scheda e l'altra */
-        @media (min-width: 1800px) {
-            .ordine-scheda { display: grid; grid-template-columns: 100px 78px minmax(0, 1fr) 610px 150px; align-items: center; column-gap: 12px; }
-            .ordine-scheda .ordine-head { display: contents; }
-            .ordine-scheda .ordine-id > span:first-of-type { grid-row: 1; grid-column: 2; }
-            .ordine-scheda .ordine-info { grid-row: 1; grid-column: 4; }
-            .ordine-scheda .ordine-stato { grid-column: 5; }
         }
 
         .modal-buttons { display: flex; gap: 12px; margin-top: 25px; }
@@ -4429,7 +4418,7 @@ function _ordineNonFattoHtml(o){
   const k=String(o.id).replace(/[^\w-]/g,'');
   _cardOrdiniClick[k]=o;
   // modalCard sta sopra modalDettaglio: la chiudo; dal dettaglio il link "Card" la riapre
-  return `<div class="ordine-item" onclick="closeModal('modalCard');showDettaglio(_cardOrdiniClick['${k}'])" style="cursor:pointer;background:rgba(251,146,60,0.18);border-left-color:#fb923c;margin-bottom:6px"><div class="ordine-head"><span class="ordine-id">${label} #${_escH(id)}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(formatData(o.dataCreazione))} ${_escH(o.oraCreazione)}</span></div><div class="ordine-info" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span>💰 €${_escH(o.importo)}</span><span>✍️ ${_escH(o.creatoDa||'-')}</span><span style="color:#fb923c;font-weight:bold">NON FATTA</span></div></div>`;
+  return `<div class="ordine-item" title="${_escH('Inserita da '+(o.creatoDa||'-'))}" onclick="closeModal('modalCard');showDettaglio(_cardOrdiniClick['${k}'])" style="cursor:pointer;background:rgba(251,146,60,0.18);border-left-color:#fb923c;margin-bottom:6px"><div class="ordine-head"><span class="ordine-id">${label} #${_escH(id)}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(formatData(o.dataCreazione))} ${_escH(o.oraCreazione)}</span></div><div class="ordine-info" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span>💰 €${_escH(o.importo)}</span><span class="nonfatta-chi">✍️ ${_escH(o.creatoDa||'-')}</span><span style="color:#fb923c;font-weight:bold">NON FATTA</span></div></div>`;
 }
 let _cardOrdiniClick={};
 let _cardEventiCorrenti=[];

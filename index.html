@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v159</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v160</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -2007,12 +2007,14 @@
         /* v159: attaccato alla cifra. Il velo e' trasparente: lascia vedere la pagina e raccoglie il clic fuori (= annulla) */
         #modalImporto { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
         #modalImporto .modal { position: fixed; left: var(--tast-x, 8px); top: var(--tast-y, 8px); width: min(300px, calc(100vw - 16px)); max-height: calc(100% - 16px); padding: 8px 12px 12px; outline: none; background: rgb(33, 47, 86); backdrop-filter: none; -webkit-backdrop-filter: none; }
-        body:has(#modalImporto.active) #importoBtn { border-color: #4ade80; }
+        /* v160: si scrive nella cifra della finestra. Selezionata finche' non si digita, poi col cursore; il riquadro non cambia misura */
+        button.importo-display { min-width: 2.41em; padding-left: 3px; padding-right: 3px; white-space: nowrap; }
+        #importoBtn.scrive { border-color: #4ade80; box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35); overflow: hidden; }
+        #importoBtn.scrive.selezionata #importoVal { background: rgb(59, 130, 246); border-radius: 4px; }
+        #importoBtn.scrive:not(.selezionata) #importoVal::after { content: ''; display: inline-block; width: 2px; height: 0.95em; margin: 0 -3px 0 1px; vertical-align: -0.12em; background: #4ade80; animation: cursore-importo 1.1s step-end infinite; }
+        @keyframes cursore-importo { 50% { opacity: 0; } }
         .tast-testa { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
         .tast-testa button { flex: 0 0 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 18px; cursor: pointer; }
-        .tast-cifra { min-width: 78px; font-size: 28px; font-weight: bold; line-height: 40px; white-space: nowrap; }
-        .tast-cifra span { padding: 0 4px; border-radius: 8px; }
-        .tast-cifra .selezionata { background: rgba(96, 165, 250, 0.55); }
         .tast-msg { flex: 1; font-size: 13px; line-height: 17px; color: #cbd5e1; }
         .tast-msg.errore { color: #fca5a5; font-weight: bold; }
         .tast-tasti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -2022,6 +2024,7 @@
         .tast-tasti .tast-ok:disabled { opacity: 0.4; cursor: not-allowed; }
         #modalImporto button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
         @media (max-height: 560px) { .tast-tasti button { height: 44px; } }
+        @media (max-height: 350px) { .tast-tasti { gap: 4px; } .tast-tasti button { height: 36px; } }
 
         /* === v158: DESKTOP ===
            Le regole qui sopra sono comuni; qui solo cio' che sfrutta la larghezza e il mouse. */
@@ -2050,10 +2053,8 @@
             .ordini-header.stati-aperti:not(.con-problemi) .stati-gruppo { display: contents; }
             .ordini-header.stati-aperti:not(.con-problemi) .stati-btn { grid-row: 1; grid-column: 3; justify-self: end; }
 
-            /* filtri: pulsanti sempre visibili */
-            .filters { gap: 8px; }
-            .filters .filter-btn { min-height: 40px; padding: 8px 14px; font-size: 15px; white-space: nowrap; }
-            #btnSearch { min-width: 52px; }
+            /* v160: i pulsanti dei filtri sono quelli di sempre (v157), qui solo lo spazio sotto */
+            .ordini-testa .filters { margin-bottom: 18px; }
 
             #ordiniList .ordine-item { padding: 10px 14px; margin-bottom: 8px; }
 
@@ -2485,7 +2486,7 @@
                 <div class="card card-nuovo">
                     <div class="card-title">Nuovo Ordine</div>
                     <div class="form-group riga-card"><label>Card</label><div class="input-row"><input type="text" inputmode="numeric" id="cardInput" placeholder="Numero card"></div></div>
-                    <div class="form-group"><label>Importo (€)</label><div class="importo-row"><button class="importo-btn" onclick="chgImporto(-1)">−</button><button type="button" class="importo-display" id="importoBtn" onclick="apriTastierino()" onkeydown="if(event.repeat)event.preventDefault()" aria-haspopup="dialog" title="Scrivi l'importo">€<span id="importoVal">20</span></button><button class="importo-btn" onclick="chgImporto(1)">+</button><select style="width:70px" id="importoLista" aria-label="Elenco importi" onchange="setImporto(this.value)"><option value="" hidden>…</option><option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select></div></div>
+                    <div class="form-group"><label>Importo (€)</label><div class="importo-row"><button class="importo-btn" onclick="chgImporto(-1)">−</button><button type="button" class="importo-display" id="importoBtn" onclick="apriTastierino()" onkeydown="if(event.repeat)event.preventDefault()" aria-haspopup="dialog" title="Scrivi l'importo">€<span id="importoVal" aria-live="polite">20</span></button><button class="importo-btn" onclick="chgImporto(1)">+</button><select style="width:70px" id="importoLista" aria-label="Elenco importi" onchange="setImporto(this.value)"><option value="" hidden>…</option><option>5</option><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select></div></div>
                     <div class="form-group"><label>Scadenza</label><div class="scadenza-row"><button class="scadenza-btn" onclick="setScad(24)" data-h="24">24h</button><button class="scadenza-btn active" onclick="setScad(48)" data-h="48">48h</button><button class="scadenza-btn" onclick="setScad(72)" data-h="72">72h</button></div></div>
                     <button class="btn-submit" onclick="verificaOrdine()">📤 INVIA ORDINE</button>
                 </div>
@@ -2503,7 +2504,7 @@
         <button type="button" class="torna-su" id="tornaSu" aria-label="Torna su">↑</button>
     </div>
     <div class="modal-overlay" id="modalAdmin"><div class="modal" style="max-width:550px"><div class="modal-title">Amministrazione</div><div class="admin-section"><div class="admin-title">🔥 Firebase Realtime Database</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div style="font-size:0.9em;color:#94a3b8">Database: keycard-ricariche</div><div style="margin-top:8px;font-weight:bold" id="firebaseStatus">⏳ Connessione...</div></div><div style="font-size:0.8em;color:#94a3b8">Gli utenti sono sincronizzati su Firebase - tutti i dispositivi vedono gli stessi utenti</div></div><div class="admin-section"><div class="admin-title">🔗 Google Sheets (Backup)</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div style="font-size:0.9em;color:#94a3b8">Spreadsheet: keycard-ricariche</div><div style="margin-top:8px;font-weight:bold" id="connStatus">⏳ Connessione...</div></div><div style="font-size:0.8em;color:#94a3b8">Backup automatico su Google Sheets</div></div><div class="admin-section"><div class="admin-title">👥 Utenti (sincronizzati su Firebase)</div><div id="userList"></div><div class="add-form"><input type="text" id="newUser" placeholder="Username"><input type="password" id="newPass" placeholder="Password"><select id="newRole"><option value="operatore">Operatore</option><option value="admin">Amministratore</option></select><button class="btn-add" onclick="addUser()">➕ Aggiungi</button></div></div><div class="admin-section" id="canaleAdminSection"><div class="admin-title">🔀 Canale ricariche</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div id="canaleAdminStato" style="font-weight:bold">-</div><div id="canaleAdminDettagli" style="margin-top:6px;font-size:0.8em;color:#94a3b8"></div></div><div id="canaleDisattivo" style="display:none;padding:10px;border-radius:10px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;font-size:0.85em;margin-bottom:8px">Cambio canale non ancora attivato: serve il flag config/funzioni/interruttoreCanale = true su Firebase. Il badge mostra comunque il canale in uso.</div><div id="canaleControlli"><div class="form-group"><label>Motivo del cambio</label><input type="text" id="canaleMotivo" placeholder="es. prova supervisionata"></div><div class="form-group"><label id="canaleConfLabel">Per confermare scrivi il canale di destinazione</label><input type="text" id="canaleConf" autocomplete="off" oninput="aggiornaCanaleAdmin()"></div><button class="btn-add" id="btnCambiaCanale" style="width:100%" onclick="richiediCambioCanale()">Cambia canale</button></div><div style="margin-top:12px;font-size:0.85em;color:#94a3b8">Ultimi cambi richiesti</div><div id="canaleStorico" style="font-size:0.8em;color:#cbd5e1;margin-top:4px"></div></div><div class="admin-section"><div class="admin-title">🔐 Password vecchie (in chiaro)</div><div id="pwdVecchieInfo" style="font-size:0.85em;color:#cbd5e1;margin-bottom:8px">-</div><button class="btn-add" id="btnElimPwd" style="width:100%" onclick="eliminaPasswordVecchie()">Elimina password vecchie</button><div style="margin-top:6px;font-size:0.75em;color:#94a3b8">Toglie il campo password in chiaro solo agli utenti che hanno già la password con hash. Dopo questo, i dispositivi con pannello v144 in cache non entrano più.</div></div><div class="admin-section"><div class="admin-title">🗑️ Cache Locale</div><button class="btn-add" style="width:100%;background:linear-gradient(135deg, rgba(239,68,68,0.8), rgba(220,38,38,0.8))" onclick="clearCache()">🗑️ Cancella Cache Ordini</button><div style="margin-top:8px;font-size:0.85em;color:#94a3b8">Rimuove ordini salvati localmente e ricarica</div></div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalAdmin')">Chiudi</button></div></div></div>
-    <div class="modal-overlay" id="modalImporto"><div class="modal" role="dialog" aria-modal="true" aria-label="Importo della ricarica" tabindex="-1"><div class="tast-testa"><div class="tast-cifra" aria-live="polite">€<span id="tastVal"></span></div><div class="tast-msg" id="tastMsg" role="status"></div><button type="button" onclick="chiudiTastierino()" aria-label="Chiudi" title="Chiudi">✕</button></div><div class="tast-tasti"><button type="button" onclick="tastoImporto('1')">1</button><button type="button" onclick="tastoImporto('2')">2</button><button type="button" onclick="tastoImporto('3')">3</button><button type="button" onclick="tastoImporto('4')">4</button><button type="button" onclick="tastoImporto('5')">5</button><button type="button" onclick="tastoImporto('6')">6</button><button type="button" onclick="tastoImporto('7')">7</button><button type="button" onclick="tastoImporto('8')">8</button><button type="button" onclick="tastoImporto('9')">9</button><button type="button" onclick="tastoImporto('canc')" aria-label="Cancella">⌫</button><button type="button" onclick="tastoImporto('0')">0</button><button type="button" class="tast-ok" id="tastOk" onclick="okTastierino()">OK</button></div></div></div>
+    <div class="modal-overlay" id="modalImporto"><div class="modal" role="dialog" aria-modal="true" aria-label="Importo della ricarica" tabindex="-1"><div class="tast-testa"><div class="tast-msg" id="tastMsg" role="status"></div><button type="button" onclick="chiudiTastierino()" aria-label="Chiudi" title="Chiudi">✕</button></div><div class="tast-tasti"><button type="button" onclick="tastoImporto('1')">1</button><button type="button" onclick="tastoImporto('2')">2</button><button type="button" onclick="tastoImporto('3')">3</button><button type="button" onclick="tastoImporto('4')">4</button><button type="button" onclick="tastoImporto('5')">5</button><button type="button" onclick="tastoImporto('6')">6</button><button type="button" onclick="tastoImporto('7')">7</button><button type="button" onclick="tastoImporto('8')">8</button><button type="button" onclick="tastoImporto('9')">9</button><button type="button" onclick="tastoImporto('canc')" aria-label="Cancella">⌫</button><button type="button" onclick="tastoImporto('0')">0</button><button type="button" class="tast-ok" id="tastOk" onclick="okTastierino()">OK</button></div></div></div>
     <div class="modal-overlay" id="modalConferma"><div class="modal"><div class="modal-title">Conferma Ordine</div><div id="confermaContent"></div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalConferma')">Annulla</button><button class="modal-btn modal-btn-confirm" onclick="inviaOrdine()">✓ Conferma</button></div></div></div>
     <div class="modal-overlay" id="modalWarning"><div class="modal modal-warning"><div class="warning-icon">⚠️</div><div class="modal-title">ATTENZIONE</div><div class="warning-text" id="warningText"></div><div id="warningContent"></div><div class="modal-buttons"><button id="warningCancelBtn" class="modal-btn modal-btn-cancel" onclick="closeModal('modalWarning')">Annulla</button><button id="warningPrimaryBtn" class="modal-btn modal-btn-warning" onclick="warningPrimaryAction()">⚠️ Procedi</button></div></div></div>
     <div class="modal-overlay" id="modalDettaglio"><div class="modal"><div class="modal-title" id="dettaglioTitle">Ordine</div><div id="dettaglioContent"></div><div class="modal-buttons" id="dettaglioBtn"></div></div></div>
@@ -3845,14 +3846,29 @@ function checkExpiredOrders(){for(const o of ordini){/* v145: mai IN_PROGRESS/CH
 // v158 - importo in euro interi. 500 e' il massimo del tastierino di ricarica del portale (docs/PORTALE-SHERLOCK.md).
 const IMPORTO_MIN=1,IMPORTO_MAX=500,IMPORTO_INIZIALE=20;   // dopo ogni ordine inserito si riparte da 20: l'ordine usa nuovo.importo, mai la variabile gia' azzerata
 function chgImporto(d){setImporto(Math.min(IMPORTO_MAX,Math.max(IMPORTO_MIN,importo+d)));}
-function setImporto(v){const n=parseInt(v,10);if(!(n>=IMPORTO_MIN&&n<=IMPORTO_MAX))return;importo=n;document.getElementById('importoVal').textContent=n;
+function setImporto(v){const n=parseInt(v,10);if(!(n>=IMPORTO_MIN&&n<=IMPORTO_MAX))return;importo=n;mostraImporto();
   const l=document.getElementById('importoLista');l.value=String(n);if(l.value!==String(n))l.value='';}   // fuori elenco: "…", cosi' ogni voce resta sceglibile
+// v160 - unico punto che scrive la cifra a vista: col tastierino aperto e' la bozza, altrimenti l'importo vero.
+function mostraImporto(){const b=document.getElementById('importoBtn'),aperto=tastierinoAperto();
+  document.getElementById('importoVal').textContent=aperto?_tastBozza:importo;
+  b.classList.toggle('scrive',aperto);b.classList.toggle('selezionata',aperto&&_tastSelez);
+  if(!aperto)b.style.cssText='';
+  adattaCifra(b);}
+// Il riquadro non cambia misura: se la cifra non ci sta si rimpicciolisce il testo.
+function adattaCifra(b){if(!(b.clientWidth>0))return;b.style.fontSize='';const t=document.createRange();t.selectNodeContents(b);
+  const posto=b.clientWidth-8,serve=t.getBoundingClientRect().width;
+  if(serve<=posto)return;
+  const alto=b.offsetHeight,largo=b.offsetWidth,corpo=Math.floor(parseFloat(getComputedStyle(b).fontSize)*posto/serve);   // letti prima: le misure calerebbero col testo
+  b.style.minHeight=alto+'px';b.style.minWidth=largo+'px';b.style.fontSize=corpo+'px';}
+function bloccaCifra(){const b=document.getElementById('importoBtn'),v=document.getElementById('importoVal');
+  b.style.cssText='';b.classList.remove('scrive');v.textContent=importo;   // misura del riquadro con l'importo vero
+  const r=b.getBoundingClientRect();b.style.cssText=`flex:none;box-sizing:border-box;width:${r.width}px;height:${r.height}px`;mostraImporto();}
 // Tastierino: lavora su una bozza, l'importo cambia solo con OK. Finche' la cifra e' selezionata il primo tasto la sostituisce.
 let _tastBozza='',_tastSelez=false;
 function tastierinoAperto(){return document.getElementById('modalImporto').classList.contains('active');}
 function apriTastierino(){if(document.querySelector('.modal-overlay.active'))return;
   if(document.activeElement)document.activeElement.blur();   // chiude la tastiera del telefono se si stava scrivendo la card
-  _tastBozza=String(importo);_tastSelez=true;mostraBozza();openModal('modalImporto');posizionaTastierino(true);document.querySelector('#modalImporto .modal').focus({preventScroll:true});}
+  _tastBozza=String(importo);_tastSelez=true;openModal('modalImporto');bloccaCifra();mostraBozza();posizionaTastierino(true);document.querySelector('#modalImporto .modal').focus({preventScroll:true});}
 // v159 - pura. Subito sotto la cifra; se non ci sta sopra, poi di fianco, infine quanto piu' in basso possibile. m = margine.
 function postoTastierino(cifra,largo,alto,vistaL,vistaA,m=8){const entro=(v,max)=>Math.round(Math.max(m,Math.min(v,max)));
   const x=entro((cifra.left+cifra.right-largo)/2,vistaL-largo-m),fondo=vistaA-alto-m;
@@ -3867,12 +3883,12 @@ function posizionaTastierino(scorri){if(!tastierinoAperto())return;
   if(scorri===true){const giu=Math.ceil(Math.min(r.bottom+6+h+8-A,r.top-8));
     if(r.top<8||giu>0){window.scrollBy({top:r.top<8?r.top-8:giu,behavior:'instant'});r=c.getBoundingClientRect();}}
   const p=postoTastierino(r,f.offsetWidth,h,L,A);f.style.setProperty('--tast-x',p.x+'px');f.style.setProperty('--tast-y',p.y+'px');}
-window.addEventListener('resize',posizionaTastierino);
+window.addEventListener('resize',()=>{if(tastierinoAperto()){bloccaCifra();posizionaTastierino();}else mostraImporto();});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',posizionaTastierino);
 function chiudiTastierino(){closeModal('modalImporto');document.getElementById('importoBtn').focus({preventScroll:true});}
 function bozzaValida(){const n=Number(_tastBozza);return n>=IMPORTO_MIN&&n<=IMPORTO_MAX;}
-function mostraBozza(){const v=document.getElementById('tastVal'),ok=bozzaValida(),troppo=Number(_tastBozza)>IMPORTO_MAX,m=document.getElementById('tastMsg');
-  v.textContent=_tastBozza;v.classList.toggle('selezionata',_tastSelez);document.getElementById('tastOk').disabled=!ok;
+function mostraBozza(){const ok=bozzaValida(),troppo=Number(_tastBozza)>IMPORTO_MAX,m=document.getElementById('tastMsg');
+  mostraImporto();document.getElementById('tastOk').disabled=!ok;
   m.textContent=troppo?`Troppo alto: massimo €${IMPORTO_MAX}`:`Da €${IMPORTO_MIN} a €${IMPORTO_MAX}, euro interi`;m.classList.toggle('errore',troppo);}
 function tastoImporto(t){if(t==='canc')_tastBozza=_tastSelez?'':_tastBozza.slice(0,-1);
   else{const b=((_tastSelez?'':_tastBozza)+t).replace(/^0+(?=\d)/,'');if(b.length<=4)_tastBozza=b;}
@@ -4550,7 +4566,7 @@ async function saveUserEdit(){const users=getUsers(),nu=document.getElementById(
 function delUser(i){if(!confirm('Eliminare?'))return;const u=getUsers();u.splice(i,1);saveUsers(u);renderUsers();showAlert('Eliminato','success');}
 function clearCache(){if(!confirm('Cancellare tutti gli ordini locali? I dati verranno ricaricati da Firebase.'))return;localStorage.removeItem(KEYS.ordini);localStorage.removeItem(KEYS.clienti);ordini=[];clienti=[];render();if(firebaseConnected)setupFirebaseListeners();else if(API_URL)sync();showAlert('Cache cancellata!','success');}
 function openModal(id){document.getElementById(id).classList.add('active');if(id==='modalAdmin'){renderUsers();aggiornaCanaleAdmin();caricaStoricoCanale();aggiornaInfoPasswordVecchie();document.getElementById('connStatus').innerHTML=API_URL?'✅ Connesso':'❌ Non connesso';document.getElementById('firebaseStatus').innerHTML=firebaseConnected?'✅ Connesso':'❌ Non connesso';}}
-function closeModal(id){document.getElementById(id).classList.remove('active');if(id==='modalCard')_richCard++;}
+function closeModal(id){document.getElementById(id).classList.remove('active');if(id==='modalCard')_richCard++;if(id==='modalImporto')mostraImporto();}
 function showAlert(msg,type){const a=document.getElementById('alertBox');a.className=`alert alert-${type} show`;a.innerHTML=msg.replace(/\n/g,'<br>');setTimeout(()=>a.classList.remove('show'),3000);}
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id);}));
 initStatiFiltri();

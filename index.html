@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v156</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v157</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -670,7 +670,7 @@
         .centralino-badge.lettore-vuoto{ background:rgba(59,130,246,0.2); color:#60a5fa; border-color:rgba(59,130,246,0.4); }   /* 0 blu */
         .centralino-badge.lettore-spenta{ background:rgba(80,80,90,0.35); color:#9ca3af; border-color:rgba(120,120,130,0.45); } /* 2 cassa spenta */
         .centralino-badge.lettore-sensoff{ background:rgba(128,128,128,0.25); color:#bbb; }                                     /* sensore offline */
-        /* Tessera dimenticata (>5 min nel lettore, v130): arancione pulsante */
+        /* Tessera dimenticata (>7 min nel lettore, v157): arancione pulsante */
         .centralino-badge.lettore-dimenticata{
             background:rgba(245,158,11,0.22); color:#fbbf24; border-color:rgba(245,158,11,0.5);
             animation: lettore-dimenticata-pulse 1.5s ease-in-out infinite;
@@ -3107,7 +3107,7 @@ setInterval(updateBotBadge, 15000);
 //   ogni secondo, così non restano fermi tra un heartbeat e l'altro.
 const LETTORE_DEVICE_ID = 'centralino_1';
 const LETTORE_STALE_S = 60;          // v130: allineato al bot (SENSORE_MAX_ETA_S=60, 3 heartbeat da 20s)
-const LETTORE_DIMENTICATA_S = 300;   // v130: >5 min nel lettore → "tessera dimenticata"
+const LETTORE_DIMENTICATA_S = 420;   // v157: >7 min nel lettore → "tessera dimenticata" (prima 5; uguale a bot e scatolina)
 const LETTORE_GRACE_HOLD_S = 0;      // v133: hold rimosso → il badge segue DIRETTAMENTE il sensore. Su rimozione reale diventa subito "Lettore vuoto" (niente fantasma). Durante il refresh del lettore (~1s) può lampeggiare brevemente: accettato.
 let lettoreData = null;
 let creditoTessere = {};             // v147: /sistema/credito_tessere {seriale: {credito, at, ...}} (scatolina)

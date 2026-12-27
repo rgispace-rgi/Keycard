@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v158</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v159</title>
     <style>
         /* === LIQUID GLASS THEME === */
         :root {
@@ -1314,42 +1314,48 @@
         .ordini-header.stati-aperti [data-stato]:not([data-problema]) { display: flex; flex: 1 0 100%; order: 2; padding: 9px 14px; border-radius: 14px; font-size: 13px; }
         .ordini-header #lettoreBadge { flex: 1 0 100%; order: 3; justify-content: center; text-align: center; padding: 9px 10px; }
 
-        /* Filtri: un solo pulsante con il filtro attivo + la lente. z-index sopra .ordini-list */
-        .filters { flex-wrap: nowrap; z-index: 5; }
-        .filtri-toggle {
-            display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 18px;
-            border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 22px;
-            background: rgba(255, 255, 255, 0.15); color: #fff;
-            font-family: inherit; font-size: 0.95em; cursor: pointer;
-        }
-        .filtri-toggle::after { content: '▾'; }
-        .filters.aperto .filtri-toggle::after { content: '▴'; }
-        #btnSearch { flex: 0 0 auto; min-width: 56px; min-height: 44px; border-radius: 22px; }
-        .filtri-menu {
-            display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-            flex-direction: column; gap: 4px; padding: 8px;
-            background: rgb(30, 41, 59); border: 1px solid var(--glass-border);
-            border-radius: 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-        }
-        .filters.aperto .filtri-menu { display: flex; }
-        .filtri-menu .filter-btn {
-            display: flex; align-items: center; justify-content: space-between;
-            min-height: 44px; padding: 8px 14px; border-color: transparent; border-radius: 12px;
-            background: transparent; box-shadow: none; font-size: 0.95em; text-align: left;
-            backdrop-filter: none; -webkit-backdrop-filter: none;
-        }
-        .filtri-menu .filter-btn::before { display: none; }
-        .filtri-menu .filter-btn:hover { transform: none; }
-        .filtri-menu .filter-btn.active { background: rgba(139, 92, 246, 0.4); border-color: rgba(139, 92, 246, 0.6); }
-        .filtri-menu .filter-btn.active::after { content: '✓'; }
-        /* .card taglia cio' che esce: con lista corta fa posto al menu */
-        html.menu-ordini-aperto .ordini-list { min-height: 310px; }
-        .filtri-menu { max-height: 50vh; overflow-y: auto; }
-        /* iOS manda il click "fuori" solo su elementi con cursor:pointer */
-        @media (max-width: 900px) { html.menu-ordini-aperto body { cursor: pointer; } }
+        /* v159: menu solo su telefono; su desktop i filtri sono pulsanti sempre visibili */
+        .filtri-toggle { display: none; }
+        .filtri-menu { display: contents; }
+        .stati-gruppo { display: contents; }
         @media (max-width: 380px) { .ordini-header #lettoreBadge { font-size: 12px; padding: 9px 6px; } }
-        html.lite-mode .filtri-toggle { background: rgba(139, 92, 246, 0.5) !important; }
+        @media (max-width: 900px) {
+            /* Filtri: un solo pulsante con il filtro attivo + la lente. z-index sopra .ordini-list */
+            .filters { flex-wrap: nowrap; z-index: 5; }
+            .filtri-toggle {
+                display: flex; align-items: center; justify-content: space-between; gap: 10px;
+                flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 8px 18px;
+                border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 22px;
+                background: rgba(255, 255, 255, 0.15); color: #fff;
+                font-family: inherit; font-size: 0.95em; cursor: pointer;
+            }
+            .filtri-toggle::after { content: '▾'; }
+            .filters.aperto .filtri-toggle::after { content: '▴'; }
+            #btnSearch { flex: 0 0 auto; min-width: 56px; min-height: 44px; border-radius: 22px; }
+            .filtri-menu {
+                display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+                flex-direction: column; gap: 4px; padding: 8px;
+                background: rgb(30, 41, 59); border: 1px solid var(--glass-border);
+                border-radius: 18px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            }
+            .filters.aperto .filtri-menu { display: flex; }
+            .filtri-menu .filter-btn {
+                display: flex; align-items: center; justify-content: space-between;
+                min-height: 44px; padding: 8px 14px; border-color: transparent; border-radius: 12px;
+                background: transparent; box-shadow: none; font-size: 0.95em; text-align: left;
+                backdrop-filter: none; -webkit-backdrop-filter: none;
+            }
+            .filtri-menu .filter-btn::before { display: none; }
+            .filtri-menu .filter-btn:hover { transform: none; }
+            .filtri-menu .filter-btn.active { background: rgba(139, 92, 246, 0.4); border-color: rgba(139, 92, 246, 0.6); }
+            .filtri-menu .filter-btn.active::after { content: '✓'; }
+            /* .card taglia cio' che esce: con lista corta fa posto al menu */
+            html.menu-ordini-aperto .ordini-list { min-height: 310px; }
+            .filtri-menu { max-height: 50vh; overflow-y: auto; }
+            /* iOS manda il click "fuori" solo su elementi con cursor:pointer */
+            html.menu-ordini-aperto body { cursor: pointer; }
+            html.lite-mode .filtri-toggle { background: rgba(139, 92, 246, 0.5) !important; }
+        }
 
         /* === v153: GLI ORDINI SCORRONO CON LA PAGINA (v158: anche su desktop) ===
            Niente piu' lista che scorre dentro la scheda: scorre solo la pagina. La scheda sale, la testata
@@ -1801,11 +1807,12 @@
         #ordiniList .giorno-header { font-size: 16px; }
         #ordiniList .giorno-header .giorno-count { font-size: 14.5px; }
         /* testata */
-        .ordini-header .card-title { font-size: 22px; }
+        .ordini-header .card-title { font-size: 24px; line-height: 34px; font-weight: 800; }
+        .card-nuovo .card-title { font-weight: 800; }
         .ordini-header .centralino-badge, .ordini-header .sync-status,
         .ordini-header.stati-aperti [data-stato]:not([data-problema]) { font-size: 15px; }
         .card-ordini .centralino-offline-warning { font-size: 15px; }
-        .filtri-toggle, .filtri-menu .filter-btn { font-size: 16.5px; }
+        @media (max-width: 900px) { .filtri-toggle, .filtri-menu .filter-btn { font-size: 16.5px; } }
         #searchHelp { font-size: 13.5px !important; color: #a8b6c9 !important; }
         #searchBox [style*="font-size:0.8"], #searchBox .search-filter-chip { font-size: 14.5px !important; }
 
@@ -1997,28 +2004,24 @@
         button.importo-display { color: inherit; font-family: inherit; line-height: inherit; cursor: pointer; touch-action: manipulation; }
         button.importo-display:hover, button.importo-display:focus-visible { border-color: rgba(74, 222, 128, 0.7); outline: none; }
         #importoLista { padding-left: 10px; padding-right: 4px; }   /* le due cifre erano tagliate */
-        #modalImporto .modal { max-width: 340px; padding: 14px 18px 18px; outline: none; background: rgb(33, 47, 86); backdrop-filter: none; -webkit-backdrop-filter: none; }
-        .tast-testa { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: bold; }
-        .tast-testa button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 18px; cursor: pointer; }
-        .tast-cifra { text-align: center; font-size: 40px; font-weight: bold; line-height: 52px; min-height: 52px; }
-        .tast-cifra span { padding: 0 6px; border-radius: 8px; }
+        /* v159: attaccato alla cifra. Il velo e' trasparente: lascia vedere la pagina e raccoglie il clic fuori (= annulla) */
+        #modalImporto { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        #modalImporto .modal { position: fixed; left: var(--tast-x, 8px); top: var(--tast-y, 8px); width: min(300px, calc(100vw - 16px)); max-height: calc(100% - 16px); padding: 8px 12px 12px; outline: none; background: rgb(33, 47, 86); backdrop-filter: none; -webkit-backdrop-filter: none; }
+        body:has(#modalImporto.active) #importoBtn { border-color: #4ade80; }
+        .tast-testa { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .tast-testa button { flex: 0 0 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 18px; cursor: pointer; }
+        .tast-cifra { min-width: 78px; font-size: 28px; font-weight: bold; line-height: 40px; white-space: nowrap; }
+        .tast-cifra span { padding: 0 4px; border-radius: 8px; }
         .tast-cifra .selezionata { background: rgba(96, 165, 250, 0.55); }
-        .tast-msg { text-align: center; font-size: 14px; line-height: 20px; margin: 4px 0 10px; color: #cbd5e1; }
+        .tast-msg { flex: 1; font-size: 13px; line-height: 17px; color: #cbd5e1; }
         .tast-msg.errore { color: #fca5a5; font-weight: bold; }
-        .tast-tasti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-        .tast-tasti button { height: 56px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.1); color: #fff; font-family: inherit; font-size: 24px; font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+        .tast-tasti { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        .tast-tasti button { height: 48px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.1); color: #fff; font-family: inherit; font-size: 24px; font-weight: 600; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
         .tast-tasti button:active { background: rgba(255, 255, 255, 0.28); }
         .tast-tasti .tast-ok { background: #15803d; border-color: #4ade80; }
         .tast-tasti .tast-ok:disabled { opacity: 0.4; cursor: not-allowed; }
         #modalImporto button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
-        @media (max-height: 460px) {   /* telefono in orizzontale: OK resta visibile senza scorrere */
-            #modalImporto .modal { padding: 6px 14px 10px; }
-            .tast-testa { margin-bottom: -44px; }
-            .tast-cifra { font-size: 30px; line-height: 44px; min-height: 44px; }
-            .tast-msg { margin: 0 0 6px; }
-            .tast-tasti { gap: 6px; }
-            .tast-tasti button { height: 44px; }
-        }
+        @media (max-height: 560px) { .tast-tasti button { height: 44px; } }
 
         /* === v158: DESKTOP ===
            Le regole qui sopra sono comuni; qui solo cio' che sfrutta la larghezza e il mouse. */
@@ -2031,15 +2034,26 @@
             .main-grid { grid-template-columns: clamp(320px, 31%, 400px) minmax(0, 1fr); }
             .card-ordini { padding-left: 20px; padding-right: 20px; }
 
-            /* una riga: titolo, lettore, "Online"; gli stati aperti vanno tutti sulla riga sotto */
-            .ordini-header #lettoreBadge { flex: 0 1 auto; order: 0; padding: 9px 16px; }
+            /* v159: titolo a sinistra, lettore al centro esatto (colonne ai lati uguali), "Online" o i problemi a destra */
+            .ordini-header { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(calc(100% - 290px)) minmax(0, 1fr); gap: 10px 12px; }
+            .ordini-header .card-title { font-size: 30px; line-height: 40px; }
+            .card-nuovo .card-title { font-size: 24px; line-height: 32px; margin-bottom: 16px; }
+            .ordini-header #lettoreBadge { grid-row: 1; grid-column: 2; padding: 11px 28px; border-radius: 26px; font-size: 20px; font-weight: 700; }
+            .stati-gruppo { grid-row: 1; grid-column: 3; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
             .ordini-header .stati-btn, .ordini-header [data-problema] { padding: 9px 16px; }
-            .ordini-header.stati-aperti::after { content: ''; order: 2; flex: 0 0 100%; height: 0; margin-top: -10px; }
+            .ordini-header .stati-btn { white-space: nowrap; }
+            .stati-gruppo .sync-status { max-width: 100%; box-sizing: border-box; }
+            #syncTxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .sync-dot { flex: none; }
+            /* stati aperti: "Online" resta dov'e', gli altri in fila sotto; con un problema sotto il suo badge */
             .ordini-header.stati-aperti [data-stato]:not([data-problema]) { display: inline-flex; flex: 0 0 auto; order: 3; }
-            .filtri-toggle { flex: 0 1 320px; }
-            .filtri-toggle:hover, #btnSearch:hover { background: rgba(255, 255, 255, 0.24); }
-            .filtri-menu { right: auto; width: 320px; }
-            .filtri-menu .filter-btn:not(.active):hover { background: rgba(255, 255, 255, 0.12); }
+            .ordini-header.stati-aperti:not(.con-problemi) .stati-gruppo { display: contents; }
+            .ordini-header.stati-aperti:not(.con-problemi) .stati-btn { grid-row: 1; grid-column: 3; justify-self: end; }
+
+            /* filtri: pulsanti sempre visibili */
+            .filters { gap: 8px; }
+            .filters .filter-btn { min-height: 40px; padding: 8px 14px; font-size: 15px; white-space: nowrap; }
+            #btnSearch { min-width: 52px; }
 
             #ordiniList .ordine-item { padding: 10px 14px; margin-bottom: 8px; }
 
@@ -2056,6 +2070,19 @@
         }
         /* il modulo resta fermo accanto agli ordini, se la finestra e' abbastanza alta da contenerlo */
         @media (min-width: 901px) and (min-height: 540px) { .card-nuovo { position: sticky; top: 12px; } }
+        /* finestra stretta: con un testo lungo o un problema il lettore va al centro della riga sotto (non per la sincronizzazione, che dura un attimo) */
+        @media (min-width: 901px) and (max-width: 1279px) {
+            .ordini-header { grid-template-columns: minmax(0, 1fr) fit-content(calc(100% - 264px)) minmax(0, 1fr); }
+            .ordini-header .card-title { font-size: 26px; }
+            .ordini-header #lettoreBadge { padding: 10px 18px; font-size: 18px; }
+            .ordini-header:has([data-problema]:not([data-stato='sync']), #lettoreBadge:not(.lettore-vuoto)) { grid-template-columns: auto minmax(0, 1fr); }
+            .ordini-header:has([data-problema]:not([data-stato='sync']), #lettoreBadge:not(.lettore-vuoto)) #lettoreBadge { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
+            .ordini-header:has([data-problema]:not([data-stato='sync']), #lettoreBadge:not(.lettore-vuoto)) :is(.stati-gruppo, .stati-btn) { grid-column: 2; }
+        }
+        /* piu' problemi, o un problema con la tessera nel lettore: i badge vanno in fila sulla riga sotto */
+        @media (min-width: 1280px) and (max-width: 1799px) {
+            .ordini-header:is(:has([data-problema] ~ [data-problema]), :has([data-problema]:not([data-stato='sync'])):has(#lettoreBadge:not(.lettore-vuoto))) .stati-gruppo { grid-row: 2; grid-column: 1 / -1; }
+        }
         /* finestra stretta: l'ordine resta su tre righe */
         @media (min-width: 901px) and (max-width: 1099px) { #ordiniList .ordine-scheda .ordine-info { gap: 0 9px; font-size: 15px; } }
         /* c'e' posto: inquilino e unita' sulla prima riga */
@@ -2464,7 +2491,7 @@
                 </div>
                 <div class="card card-ordini">
                     <div class="ordini-testa" id="ordiniTesta">
-                    <div class="ordini-header"><div class="card-title" style="margin:0">Ordini</div><button type="button" id="statiBtn" class="centralino-badge online stati-btn" aria-expanded="false" aria-label="Online: mostra tutti gli stati">🟢 Online</button><span id="centralinoBadge" data-stato="lavanderia" class="centralino-badge unknown" title="Stato centralino non ancora ricevuto">⚪ Lavanderia ?</span><span id="lettoreBadge" class="centralino-badge unknown" title="Stato lettore non ancora ricevuto" style="margin-left:6px;display:none">⚪ Lettore ?</span><span id="botBadge" data-stato="bot" class="centralino-badge unknown" title="Stato bot non ancora ricevuto" style="margin-left:6px">⚪ Bot ?</span><span id="canaleBadge" data-stato="canale" class="centralino-badge canale-sherlock" title="Canale ricariche" style="margin-left:6px">Canale: SHERLOCK</span><span id="scatolinaBadge" data-stato="scatolina" class="centralino-badge unknown" title="Stato scatolina non ancora ricevuto" style="margin-left:6px">⚪ Scatolina ?</span><div class="sync-status" data-stato="sync"><div class="sync-dot" id="syncDot"></div><span id="syncTxt">Sincronizzato</span></div></div>
+                    <div class="ordini-header"><div class="card-title" style="margin:0">Ordini</div><span id="lettoreBadge" class="centralino-badge unknown" title="Stato lettore non ancora ricevuto" style="display:none">⚪ Lettore ?</span><div class="stati-gruppo"><button type="button" id="statiBtn" class="centralino-badge online stati-btn" aria-expanded="false" aria-label="Online: mostra tutti gli stati">🟢 Online</button><span id="centralinoBadge" data-stato="lavanderia" class="centralino-badge unknown" title="Stato centralino non ancora ricevuto">⚪ Lavanderia ?</span><span id="botBadge" data-stato="bot" class="centralino-badge unknown" title="Stato bot non ancora ricevuto" style="margin-left:6px">⚪ Bot ?</span><span id="canaleBadge" data-stato="canale" class="centralino-badge canale-sherlock" title="Canale ricariche" style="margin-left:6px">Canale: SHERLOCK</span><span id="scatolinaBadge" data-stato="scatolina" class="centralino-badge unknown" title="Stato scatolina non ancora ricevuto" style="margin-left:6px">⚪ Scatolina ?</span><div class="sync-status" data-stato="sync"><div class="sync-dot" id="syncDot"></div><span id="syncTxt">Sincronizzato</span></div></div></div>
                     <div id="centralinoOfflineWarning" class="centralino-offline-warning" style="display:none">⚠️ Le ricariche potranno essere eseguite quando il centralino tornerà online</div>
                     <div class="filters"><button type="button" class="filtri-toggle" id="filtriToggle" aria-haspopup="true" aria-expanded="false" aria-controls="filtriMenu"><span id="filtriEtichetta">Tutti (48h)</span></button><div class="filtri-menu" id="filtriMenu"><button class="filter-btn active" onclick="setFilter('all')" data-f="all">Tutti (48h)</button><button class="filter-btn" onclick="setFilter('pending')" data-f="pending">Pendenti</button><button class="filter-btn" onclick="setFilter('registro')" data-f="registro">Registro</button><button class="filter-btn" onclick="setFilter('eventi')" data-f="eventi" id="btnEventi">Eventi</button><button class="filter-btn" onclick="setFilter('dimenticate')" data-f="dimenticate" id="btnDimenticate">🟠 Card Dimenticate</button><button class="filter-btn" onclick="setFilter('card')" data-f="card" id="btnCard">💳 Card</button></div><button class="filter-btn" onclick="toggleSearch()" id="btnSearch">🔍</button></div>
                     <div id="searchBox" style="display:none;margin-top:10px"><div style="display:flex;gap:8px"><input type="text" id="searchInput" placeholder="#8 lav asc :4" oninput="doSearch()" style="flex:1;padding:12px;border-radius:12px"><button onclick="clearSearch()" style="padding:12px 18px">✖</button></div><div id="searchHelp" style="margin-top:6px;font-size:0.75em;color:#64748b;line-height:1.4">💡 <b>#8</b>=card 8 | <b>lav</b>=lavatrice | <b>asc</b>=asciugatrice | <b>:4</b>=selezione 4 | <b>#8 lav</b>=combinazione</div><div id="searchFiltersRegistro" style="display:none;margin-top:10px"><div style="font-size:0.8em;color:#94a3b8;margin-bottom:6px">Filtra per stato:</div><div style="display:flex;flex-wrap:wrap;gap:6px"><label class="search-filter-chip"><input type="checkbox" value="done" onchange="updateSearchFilters()" checked><span>✅ DONE</span></label><label class="search-filter-chip"><input type="checkbox" value="canceled" onchange="updateSearchFilters()" checked><span>❌ CANCELED</span></label><label class="search-filter-chip"><input type="checkbox" value="failed" onchange="updateSearchFilters()" checked><span>⚠️ FAILED</span></label><label class="search-filter-chip"><input type="checkbox" value="expired" onchange="updateSearchFilters()" checked><span>⏰ EXPIRED</span></label><label class="search-filter-chip"><input type="checkbox" value="verifica_manuale" onchange="updateSearchFilters()" checked><span>🔎 VERIFICA_MANUALE</span></label></div></div><div id="searchFiltersEventi" style="display:none;margin-top:10px"><div style="font-size:0.8em;color:#94a3b8;margin-bottom:6px">Filtra per tipo:</div><div style="display:flex;flex-wrap:wrap;gap:6px"><label class="search-filter-chip green"><input type="checkbox" value="ricarica" onchange="updateSearchFilters()" checked><span>💰 Ricarica</span></label><label class="search-filter-chip red"><input type="checkbox" value="scarico" onchange="updateSearchFilters()" checked><span>📤 Scarico</span></label><label class="search-filter-chip purple"><input type="checkbox" value="vendita" onchange="updateSearchFilters()" checked><span>🧺 Utilizzo</span></label><label class="search-filter-chip blue"><input type="checkbox" value="altro" onchange="updateSearchFilters()" checked><span>📊 Altro</span></label></div></div><div style="margin-top:8px;display:flex;align-items:center;gap:8px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.85em;color:#94a3b8"><input type="checkbox" id="searchAllTimeCheck" onchange="toggleSearchAllTime()" style="width:18px;height:18px;cursor:pointer"><span>Cerca su tutto (default: ultimi 30 giorni)</span></label></div></div>
@@ -2476,7 +2503,7 @@
         <button type="button" class="torna-su" id="tornaSu" aria-label="Torna su">↑</button>
     </div>
     <div class="modal-overlay" id="modalAdmin"><div class="modal" style="max-width:550px"><div class="modal-title">Amministrazione</div><div class="admin-section"><div class="admin-title">🔥 Firebase Realtime Database</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div style="font-size:0.9em;color:#94a3b8">Database: keycard-ricariche</div><div style="margin-top:8px;font-weight:bold" id="firebaseStatus">⏳ Connessione...</div></div><div style="font-size:0.8em;color:#94a3b8">Gli utenti sono sincronizzati su Firebase - tutti i dispositivi vedono gli stessi utenti</div></div><div class="admin-section"><div class="admin-title">🔗 Google Sheets (Backup)</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div style="font-size:0.9em;color:#94a3b8">Spreadsheet: keycard-ricariche</div><div style="margin-top:8px;font-weight:bold" id="connStatus">⏳ Connessione...</div></div><div style="font-size:0.8em;color:#94a3b8">Backup automatico su Google Sheets</div></div><div class="admin-section"><div class="admin-title">👥 Utenti (sincronizzati su Firebase)</div><div id="userList"></div><div class="add-form"><input type="text" id="newUser" placeholder="Username"><input type="password" id="newPass" placeholder="Password"><select id="newRole"><option value="operatore">Operatore</option><option value="admin">Amministratore</option></select><button class="btn-add" onclick="addUser()">➕ Aggiungi</button></div></div><div class="admin-section" id="canaleAdminSection"><div class="admin-title">🔀 Canale ricariche</div><div style="padding:12px;border-radius:10px;background:rgba(0,0,0,0.2);margin-bottom:10px"><div id="canaleAdminStato" style="font-weight:bold">-</div><div id="canaleAdminDettagli" style="margin-top:6px;font-size:0.8em;color:#94a3b8"></div></div><div id="canaleDisattivo" style="display:none;padding:10px;border-radius:10px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);color:#fbbf24;font-size:0.85em;margin-bottom:8px">Cambio canale non ancora attivato: serve il flag config/funzioni/interruttoreCanale = true su Firebase. Il badge mostra comunque il canale in uso.</div><div id="canaleControlli"><div class="form-group"><label>Motivo del cambio</label><input type="text" id="canaleMotivo" placeholder="es. prova supervisionata"></div><div class="form-group"><label id="canaleConfLabel">Per confermare scrivi il canale di destinazione</label><input type="text" id="canaleConf" autocomplete="off" oninput="aggiornaCanaleAdmin()"></div><button class="btn-add" id="btnCambiaCanale" style="width:100%" onclick="richiediCambioCanale()">Cambia canale</button></div><div style="margin-top:12px;font-size:0.85em;color:#94a3b8">Ultimi cambi richiesti</div><div id="canaleStorico" style="font-size:0.8em;color:#cbd5e1;margin-top:4px"></div></div><div class="admin-section"><div class="admin-title">🔐 Password vecchie (in chiaro)</div><div id="pwdVecchieInfo" style="font-size:0.85em;color:#cbd5e1;margin-bottom:8px">-</div><button class="btn-add" id="btnElimPwd" style="width:100%" onclick="eliminaPasswordVecchie()">Elimina password vecchie</button><div style="margin-top:6px;font-size:0.75em;color:#94a3b8">Toglie il campo password in chiaro solo agli utenti che hanno già la password con hash. Dopo questo, i dispositivi con pannello v144 in cache non entrano più.</div></div><div class="admin-section"><div class="admin-title">🗑️ Cache Locale</div><button class="btn-add" style="width:100%;background:linear-gradient(135deg, rgba(239,68,68,0.8), rgba(220,38,38,0.8))" onclick="clearCache()">🗑️ Cancella Cache Ordini</button><div style="margin-top:8px;font-size:0.85em;color:#94a3b8">Rimuove ordini salvati localmente e ricarica</div></div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalAdmin')">Chiudi</button></div></div></div>
-    <div class="modal-overlay" id="modalImporto"><div class="modal" role="dialog" aria-modal="true" aria-label="Importo della ricarica" tabindex="-1"><div class="tast-testa"><span>Importo</span><button type="button" onclick="chiudiTastierino()" aria-label="Chiudi" title="Chiudi">✕</button></div><div class="tast-cifra" aria-live="polite">€<span id="tastVal"></span></div><div class="tast-msg" id="tastMsg" role="status"></div><div class="tast-tasti"><button type="button" onclick="tastoImporto('1')">1</button><button type="button" onclick="tastoImporto('2')">2</button><button type="button" onclick="tastoImporto('3')">3</button><button type="button" onclick="tastoImporto('4')">4</button><button type="button" onclick="tastoImporto('5')">5</button><button type="button" onclick="tastoImporto('6')">6</button><button type="button" onclick="tastoImporto('7')">7</button><button type="button" onclick="tastoImporto('8')">8</button><button type="button" onclick="tastoImporto('9')">9</button><button type="button" onclick="tastoImporto('canc')" aria-label="Cancella">⌫</button><button type="button" onclick="tastoImporto('0')">0</button><button type="button" class="tast-ok" id="tastOk" onclick="okTastierino()">OK</button></div></div></div>
+    <div class="modal-overlay" id="modalImporto"><div class="modal" role="dialog" aria-modal="true" aria-label="Importo della ricarica" tabindex="-1"><div class="tast-testa"><div class="tast-cifra" aria-live="polite">€<span id="tastVal"></span></div><div class="tast-msg" id="tastMsg" role="status"></div><button type="button" onclick="chiudiTastierino()" aria-label="Chiudi" title="Chiudi">✕</button></div><div class="tast-tasti"><button type="button" onclick="tastoImporto('1')">1</button><button type="button" onclick="tastoImporto('2')">2</button><button type="button" onclick="tastoImporto('3')">3</button><button type="button" onclick="tastoImporto('4')">4</button><button type="button" onclick="tastoImporto('5')">5</button><button type="button" onclick="tastoImporto('6')">6</button><button type="button" onclick="tastoImporto('7')">7</button><button type="button" onclick="tastoImporto('8')">8</button><button type="button" onclick="tastoImporto('9')">9</button><button type="button" onclick="tastoImporto('canc')" aria-label="Cancella">⌫</button><button type="button" onclick="tastoImporto('0')">0</button><button type="button" class="tast-ok" id="tastOk" onclick="okTastierino()">OK</button></div></div></div>
     <div class="modal-overlay" id="modalConferma"><div class="modal"><div class="modal-title">Conferma Ordine</div><div id="confermaContent"></div><div class="modal-buttons"><button class="modal-btn modal-btn-cancel" onclick="closeModal('modalConferma')">Annulla</button><button class="modal-btn modal-btn-confirm" onclick="inviaOrdine()">✓ Conferma</button></div></div></div>
     <div class="modal-overlay" id="modalWarning"><div class="modal modal-warning"><div class="warning-icon">⚠️</div><div class="modal-title">ATTENZIONE</div><div class="warning-text" id="warningText"></div><div id="warningContent"></div><div class="modal-buttons"><button id="warningCancelBtn" class="modal-btn modal-btn-cancel" onclick="closeModal('modalWarning')">Annulla</button><button id="warningPrimaryBtn" class="modal-btn modal-btn-warning" onclick="warningPrimaryAction()">⚠️ Procedi</button></div></div></div>
     <div class="modal-overlay" id="modalDettaglio"><div class="modal"><div class="modal-title" id="dettaglioTitle">Ordine</div><div id="dettaglioContent"></div><div class="modal-buttons" id="dettaglioBtn"></div></div></div>
@@ -3825,7 +3852,23 @@ let _tastBozza='',_tastSelez=false;
 function tastierinoAperto(){return document.getElementById('modalImporto').classList.contains('active');}
 function apriTastierino(){if(document.querySelector('.modal-overlay.active'))return;
   if(document.activeElement)document.activeElement.blur();   // chiude la tastiera del telefono se si stava scrivendo la card
-  _tastBozza=String(importo);_tastSelez=true;mostraBozza();openModal('modalImporto');document.querySelector('#modalImporto .modal').focus({preventScroll:true});}
+  _tastBozza=String(importo);_tastSelez=true;mostraBozza();openModal('modalImporto');posizionaTastierino(true);document.querySelector('#modalImporto .modal').focus({preventScroll:true});}
+// v159 - pura. Subito sotto la cifra; se non ci sta sopra, poi di fianco, infine quanto piu' in basso possibile. m = margine.
+function postoTastierino(cifra,largo,alto,vistaL,vistaA,m=8){const entro=(v,max)=>Math.round(Math.max(m,Math.min(v,max)));
+  const x=entro((cifra.left+cifra.right-largo)/2,vistaL-largo-m),fondo=vistaA-alto-m;
+  if(cifra.bottom+6<=fondo)return {x,y:Math.max(m,Math.round(cifra.bottom+6))};
+  if(cifra.top-6-alto>=m)return {x,y:Math.round(cifra.top-6-alto)};
+  if(cifra.right+6+largo<=vistaL-m)return {x:Math.round(cifra.right+6),y:entro(cifra.top,fondo)};
+  return {x,y:Math.max(m,Math.round(fondo))};}
+// scorri: se sotto manca posto la pagina sale di quanto basta, tenendo in vista la cifra.
+function posizionaTastierino(scorri){if(!tastierinoAperto())return;
+  const f=document.querySelector('#modalImporto .modal'),c=document.getElementById('importoBtn'),L=document.documentElement.clientWidth,A=window.innerHeight,h=f.offsetHeight;
+  let r=c.getBoundingClientRect();
+  if(scorri===true){const giu=Math.ceil(Math.min(r.bottom+6+h+8-A,r.top-8));
+    if(r.top<8||giu>0){window.scrollBy({top:r.top<8?r.top-8:giu,behavior:'instant'});r=c.getBoundingClientRect();}}
+  const p=postoTastierino(r,f.offsetWidth,h,L,A);f.style.setProperty('--tast-x',p.x+'px');f.style.setProperty('--tast-y',p.y+'px');}
+window.addEventListener('resize',posizionaTastierino);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',posizionaTastierino);
 function chiudiTastierino(){closeModal('modalImporto');document.getElementById('importoBtn').focus({preventScroll:true});}
 function bozzaValida(){const n=Number(_tastBozza);return n>=IMPORTO_MIN&&n<=IMPORTO_MAX;}
 function mostraBozza(){const v=document.getElementById('tastVal'),ok=bozzaValida(),troppo=Number(_tastBozza)>IMPORTO_MAX,m=document.getElementById('tastMsg');

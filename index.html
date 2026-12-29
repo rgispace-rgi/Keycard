@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v164</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v166</title>
     <script>
     // v162 - aspetto del pannello scelto su questo dispositivo: 'normale' (predefinito), 'lite', 'oblo'.
     // Sta qui, prima dei fogli di stile, perché la classe su <html> deve esserci già al primo disegno.
@@ -1861,6 +1861,12 @@
         .riga-attesa { align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
         .riga-attesa button { min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; font: inherit; cursor: pointer; }
         .lan-nota { text-align: center; font-size: .85em; color: #cbd5e1; margin: -6px 0 12px; }
+        /* v166 - ricarica che aspetta il reinserimento della tessera (o.rilettura) */
+        .conferme-badge.conferme-attesa[data-ob="rilettura"] { color: #fde68a; }
+        .conferme-badge.conferme-mancante[data-ob="doppia"] { background: #b91c1c; color: #fff; font-weight: 700; }
+        .ril-box { padding: 14px; margin-bottom: 18px; border-radius: 16px; text-align: center; font-weight: 700; line-height: 1.4; background: rgba(245,158,11,.18); border: 1px solid rgba(251,191,36,.6); color: #fde68a; }
+        .ril-box.grave { background: rgba(185,28,28,.55); border: 2px solid #f87171; color: #fff; }
+        .ril-box small { display: block; margin-top: 6px; font-size: .85em; font-weight: 500; color: #f1f5f9; }
         .lan-chiedi { margin: 2px 0 14px; padding: 12px; border-radius: 14px; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.45); }
         .lan-chiedi .lan-nota { margin: 8px 0 0; }
         .lan-chiedi label { display: block; text-align: center; font-weight: 700; }
@@ -2814,6 +2820,8 @@ html.tema-oblo #ordiniList .ordine-scheda:has(.pl-lungo) .ordine-id > span:not(.
 html.tema-oblo .ordine-scheda .ordine-id > .pl-num + span { color: var(--acqua); }
 html.tema-oblo :is(.pl-num, .pl-prov) { width: auto; margin: 0; font-size: inherit; line-height: inherit; }
 @media (max-width: 900px) { html.tema-oblo .ordine-scheda .ordine-id > .pl-num + span { order: -1; } html.tema-oblo .ordine-scheda .ordine-head > .pl.pl { left: 15px; font-size: 40px; } }
+        /* v166 - possibile doppia ricarica: rosso leggibile (in Oblo' "mancante" e' ambra) */
+        html.tema-oblo .conferme-badge.conferme-mancante[data-ob="doppia"] { color: #fff; background: #b4233c; box-shadow: 0 0 0 2px #fb718566; }
 </style>
     <!-- Firebase SDK. v164: dalla scatolina i due script si saltano (il commento aperto qui finisce subito dopo) e si
          caricano a pagina aperta, perché senza Internet la bloccherebbero. -->
@@ -2971,7 +2979,7 @@ html.lite-mode .pl-b { box-shadow: inset 0 0 0 .022em var(--o), inset 0 .035em .
                 </div>
                 <div class="card card-ordini">
                     <div class="ordini-testa" id="ordiniTesta">
-                    <div class="ordini-header"><div class="card-title" style="margin:0">Ordini</div><span id="lettoreBadge" class="centralino-badge unknown" title="Stato lettore non ancora ricevuto" style="display:none">⚪ Lettore ?</span><div class="stati-gruppo"><button type="button" id="statiBtn" class="centralino-badge online stati-btn" aria-expanded="false" aria-label="Online: mostra tutti gli stati">🟢 Online</button><span id="centralinoBadge" data-stato="lavanderia" class="centralino-badge unknown" title="Stato centralino non ancora ricevuto">⚪ Lavanderia ?</span><span id="botBadge" data-stato="bot" class="centralino-badge unknown" title="Stato bot non ancora ricevuto" style="margin-left:6px">⚪ Bot ?</span><span id="canaleBadge" data-stato="canale" class="centralino-badge canale-sherlock" title="Canale ricariche" style="margin-left:6px">Canale: SHERLOCK</span><span id="scatolinaBadge" data-stato="scatolina" class="centralino-badge unknown" title="Stato scatolina non ancora ricevuto" style="margin-left:6px">⚪ Scatolina ?</span><span id="internetBadge" data-stato="internet" class="centralino-badge unknown" style="display:none"></span><div class="sync-status" data-stato="sync"><div class="sync-dot" id="syncDot"></div><span id="syncTxt">Sincronizzato</span></div></div></div>
+                    <div class="ordini-header"><div class="card-title" style="margin:0">Ordini</div><span id="lettoreBadge" class="centralino-badge unknown" title="Stato lettore non ancora ricevuto" style="display:none">⚪ Lettore ?</span><div class="stati-gruppo"><button type="button" id="statiBtn" class="centralino-badge online stati-btn" aria-expanded="false" aria-label="Online: mostra tutti gli stati">🟢 Online</button><span id="centralinoBadge" data-stato="lavanderia" class="centralino-badge unknown" title="Stato centralino non ancora ricevuto">⚪ Lavanderia ?</span><span id="botBadge" data-stato="bot" class="centralino-badge unknown" title="Stato bot non ancora ricevuto" style="margin-left:6px">⚪ Bot ?</span><span id="canaleBadge" data-stato="canale" class="centralino-badge canale-sherlock" title="Canale ricariche" style="margin-left:6px">Canale: SHERLOCK</span><span id="scatolinaBadge" data-stato="scatolina" class="centralino-badge unknown" title="Stato di LocalLink non ancora ricevuto" style="margin-left:6px">⚪ LocalLink ?</span><span id="internetBadge" data-stato="internet" class="centralino-badge unknown" style="display:none"></span><div class="sync-status" data-stato="sync"><div class="sync-dot" id="syncDot"></div><span id="syncTxt">Sincronizzato</span></div></div></div>
                     <div id="centralinoOfflineWarning" class="centralino-offline-warning" style="display:none">⚠️ Le ricariche potranno essere eseguite quando il centralino tornerà online</div>
                     <div id="rigaInternet" class="centralino-offline-warning riga-internet" role="status" style="display:none"></div>
                     <div id="rigaAttesa" class="centralino-offline-warning riga-internet riga-attesa" role="status" style="display:none"></div>
@@ -3475,7 +3483,7 @@ function puoCambiareCanale(nodo) {
     if (!nodo) return { ok: true };
     const inf = canaleInfo(nodo);
     if (inf.effettivo === 'IN_CAMBIO') return { ok: false, motivo: 'Cambio canale gia in corso (IN_CAMBIO)' };
-    if (inf.richiesto !== inf.effettivo) return { ok: false, motivo: 'Cambio canale gia richiesto: attendi che la scatolina lo completi' };
+    if (inf.richiesto !== inf.effettivo) return { ok: false, motivo: 'Cambio canale gia richiesto: attendi che LocalLink lo completi' };
     return { ok: true };
 }
 function canaleDestinazione(nodo) {
@@ -3489,8 +3497,8 @@ function updateCanaleBadge() {
     if (n) {
         tip = 'richiesto: ' + (n.richiesto || '-') + (n.richiestoDa ? ' da ' + n.richiestoDa : '') +
               '\neffettivo: ' + (n.effettivo || '-') +
-              (n.motivo ? '\nmotivo: ' + n.motivo : '') +
-              '\nack scatolina: ' + (n.ackScatolina || '-') + ' · ack bot: ' + (n.ackBotVecchio || '-') +
+              (n.motivo ? '\nmotivo: ' + nomeNuovo(n.motivo) : '') +
+              '\nack LocalLink: ' + (n.ackScatolina || '-') + ' · ack bot: ' + (n.ackBotVecchio || '-') +
               (n.bloccatoDa ? '\nbloccato da: ' + n.bloccatoDa : '');
     } else tip = 'Nodo assente: canale SHERLOCK (come prima)';
     if (inf.inCambio) {
@@ -3516,15 +3524,15 @@ function updateScatolinaBadge() {
     const d = scatolinaData;
     if (!d || typeof d.at !== 'number') {
         el.className = 'centralino-badge unknown';
-        el.textContent = '⚪ Scatolina ?';
-        el.title = 'Nessun battito dalla scatolina';
+        el.textContent = '⚪ LocalLink ?';
+        el.title = 'Nessun battito da LocalLink';
         return;
     }
     const nowSec = Math.floor(Date.now() / 1000);
     const eta = nowSec - d.at;
     const viva = scatolinaViva(d, nowSec);
     el.className = 'centralino-badge ' + (viva ? 'online' : 'offline');
-    el.textContent = viva ? '🟢 Scatolina' : '🔴 Scatolina ferma';
+    el.textContent = viva ? '🟢 LocalLink' : '🔴 LocalLink fermo';
     el.title = 'versione: ' + (d.versione || '?') + '\nmodoRete: ' + (d.modoRete || '?') +
                '\noutbox: ' + (d.outbox != null ? d.outbox : '?') +
                '\ncanale effettivo: ' + (d.canaleEffettivo || '?') +
@@ -3532,6 +3540,15 @@ function updateScatolinaBadge() {
 }
 setInterval(() => updateScatolinaBadge(), 15000);
 
+// v165 - LocalLink = ex "scatolina". Nomi tecnici (nodi, campi, id, funzioni) invariati; i testi gia' salvati, o
+// mandati da un centralino non ancora aggiornato, si mostrano col nome nuovo. Niente lookbehind: Safari vecchi.
+function nomeNuovo(t) {
+    return String(t == null ? '' : t)
+        .replace(/\b(de|da|a|su|ne)lla scatolina\b/gi, (m, p) => { const q = { de: 'di', ne: 'in' }[p.toLowerCase()] || p; return (p.charAt(0) === p.charAt(0).toLowerCase() ? q : q.charAt(0).toUpperCase() + q.slice(1)) + ' LocalLink'; })
+        .replace(/\bla scatolina\b/gi, 'LocalLink')
+        .replace(/(^|[^\w\\\/-])scatolina(?![\w\\\/-])/gi, '$1LocalLink')
+        .replace(/(LocalLink (?:(?:si )?è )?(?:mort|ferm|spent|occupat|guast|viv|bloccat|scollegat|riavviat))a\b/gi, (m, p) => p + (m.slice(-1) === 'A' ? 'O' : 'o'));
+}
 function _escH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
 // Blocco "Canale ricariche" nella sezione Admin
@@ -3565,7 +3582,7 @@ async function caricaStoricoCanale() {
         const snap = await db.ref('sistema/modo_ricariche_storico/' + CANALE_DEVICE).limitToLast(10).once('value');
         const d = snap.val() || {};
         const righe = Object.keys(d).map(k => d[k]).sort((a, b) => (b.at || 0) - (a.at || 0));
-        box.innerHTML = righe.length ? righe.map(r => '<div>' + _escH(r.at ? new Date(r.at * 1000).toLocaleString('it-IT') : '-') + ' · ' + _escH(r.da || '?') + ' → ' + _escH(r.a || '?') + ' · ' + _escH(r.chi || '-') + ' · ' + _escH(r.esito || '') + (r.motivo ? ' · ' + _escH(r.motivo) : '') + '</div>').join('') : '<div>Nessun cambio registrato</div>';
+        box.innerHTML = righe.length ? righe.map(r => '<div>' + _escH(r.at ? new Date(r.at * 1000).toLocaleString('it-IT') : '-') + ' · ' + _escH(r.da || '?') + ' → ' + _escH(r.a || '?') + ' · ' + _escH(r.chi || '-') + ' · ' + _escH(r.esito || '') + (r.motivo ? ' · ' + _escH(nomeNuovo(r.motivo)) : '') + '</div>').join('') : '<div>Nessun cambio registrato</div>';
     } catch (e) { box.textContent = 'Storico non disponibile'; }
 }
 async function richiediCambioCanale() {
@@ -3588,7 +3605,7 @@ async function richiediCambioCanale() {
         await db.ref('sistema/modo_ricariche_storico/' + CANALE_DEVICE).push({ da: da, a: dest, chi: currentUser.username, at: at, motivo: motivo, esito: 'richiesto' });
         document.getElementById('canaleConf').value = '';
         document.getElementById('canaleMotivo').value = '';
-        showAlert('Cambio canale richiesto: ' + da + ' → ' + dest + '. La scatolina lo completera.', 'success');
+        showAlert('Cambio canale richiesto: ' + da + ' → ' + dest + '. LocalLink lo completera.', 'success');
         caricaStoricoCanale();
         aggiornaCanaleAdmin();
     } catch (e) {
@@ -3616,9 +3633,12 @@ function dettaglioNuoviCampiHtml(o) {
         const quando = (typeof o.presoAt === 'number' && o.presoAt > 1000000000) ? ' alle ' + new Date(o.presoAt * 1000).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '';
         c += r('Canale', _escH(o.canale) + (o.canale === 'SHERLOCK' ? ' (bot)' : '') + (o.presoDa && o.canale !== 'LOCALE' ? ' · preso da ' + _escH(o.presoDa) : '') + quando);
     }
-    if (o.fase) c += r('Fase', _escH(o.fase));
+    const ril = o.rilettura;
+    if (ril && RIL_FASI[ril.esito]) { if (ril.esito !== 'attesa' || o.stato === 'CHECK') c += r('Fase', RIL_FASI[ril.esito]); }
+    else if (o.fase) c += r('Fase', _escH(o.fase));
+    if (ril && ril.esito === 'confermata') c += r('Reinserimento', 'tessera riletta, credito ' + euroIt(ril.letto));
     if (o.tentativiLocali != null) c += r('Tentativi locali', _escH(typeof o.tentativiLocali === 'object' ? Object.values(o.tentativiLocali).filter(Boolean).length : o.tentativiLocali));
-    if (o.motivoVerifica) c += r('Motivo verifica', _escH(o.motivoVerifica));
+    if (o.motivoVerifica) c += r('Motivo verifica', _escH(nomeNuovo(o.motivoVerifica)));
     if (o.conferme && typeof o.conferme === 'object') {
         const k = o.conferme;
         c += r('Conferme', 'ricarica: ' + _escH(k.comando || '-') + ' · tessera: ' + _escH(k.tessera || '-') + ' · registro cassa: ' + _escH(k.s02 || '-'));
@@ -3696,9 +3716,9 @@ function fmtDurata(sec){
 
 // v150: motivo per cui in LOCALE la scatolina NON e' utilizzabile per il badge ('' = utilizzabile).
 function motivoRiservaLettore(scat, cc, nowSec){
-    if (!scat || typeof scat.at !== 'number') return 'nessun battito dalla scatolina';
-    if (!scatolinaViva(scat, nowSec)) return 'scatolina ferma da ' + fmtDurata(nowSec - scat.at);
-    if (scat.cardCorrente !== true) return 'la scatolina non pubblica la tessera corrente';
+    if (!scat || typeof scat.at !== 'number') return 'nessun battito da LocalLink';
+    if (!scatolinaViva(scat, nowSec)) return 'LocalLink fermo da ' + fmtDurata(nowSec - scat.at);
+    if (scat.cardCorrente !== true) return 'LocalLink non pubblica la tessera corrente';
     if (!cc) return 'tessera corrente non disponibile';
     if (cc.fonte !== 'scatolina') return 'tessera corrente scritta da altra fonte (' + (cc.fonte || 'sconosciuta') + ')';
     return '';
@@ -3736,13 +3756,13 @@ function statoLettoreScatolina(sens, cc, scat, nowSec){
     else if (sensFresco && Number(sens.stato) === 3) { cls = 'offline'; txt = '🔴 Tessera non riconosciuta'; }
     else { cls = 'lettore-vuoto'; txt = '🔵 Lettore vuoto'; }
 
-    const tip = 'presenza: dalla cassa (scatolina)' +
+    const tip = 'presenza: dalla cassa (LocalLink)' +
                 (cls === 'offline' ? '\ntessera non riconosciuta: dal sensore' : '') +
                 (num ? '\ncliente: ' + cc.cliente : '') +
                 (dentroLettore && cc.keycard ? '\nkeycard: ' + cc.keycard : '') +
                 (dentroLettore && cc.credito != null ? '\ncredito: €' + cc.credito : '') +
                 (dentroLettore && Number(cc.rientri) > 0 ? '\nrientri: ' + Number(cc.rientri) : '') +
-                '\nbattito scatolina: ' + fmtDurata(nowSec - scat.at) + ' fa' +
+                '\nbattito LocalLink: ' + fmtDurata(nowSec - scat.at) + ' fa' +
                 (sensFresco ? '' : '\nsensore ottico: ' + (!sensOk ? 'assente' : sensEpoch ? 'offline da ' + fmtDurata(nowSec - sens.updated_at) : 'senza ora valida'));
     return { cls, txt, tip };
 }
@@ -3795,7 +3815,7 @@ function statoLettoreSensore(d, cc, nowSec){
                 (ccPresente && cc.keycard ? '\nkeycard: ' + cc.keycard : '') +
                 (ccPresente && cc.credito != null ? '\ncredito: €' + cc.credito : '') +
                 (rientri > 0 ? '\nrientri: ' + rientri : '') +
-                (cc ? '\nfonte: ' + (cc.fonte === 'scatolina' ? 'dalla cassa (scatolina)' : 'dal bot (sensore/portale)') : '') +
+                (cc ? '\nfonte: ' + (cc.fonte === 'scatolina' ? 'dalla cassa (LocalLink)' : 'dal bot (sensore/portale)') : '') +
                 '\naggiornato: ' + updTxt +
                 '\nip: ' + (d.ip || '?') + '\nsensore_ok: ' + (d.sensore_ok === false ? 'NO' : 'sì');
 
@@ -4064,6 +4084,49 @@ async function ripristinaRegistro(regRef, prevReg) {
     else await regRef.set(prevReg);
 }
 
+// v166 - RILETTURA: fatta la ricarica, un ordine LOCALE resta in CHECK finche' la tessera non viene reinserita dopo
+// almeno 1 minuto. Credito salito: DONE (anche se piu' basso dell'atteso, e' normale). Non salito: LocalLink ricarica
+// di nuovo da solo (IN_PROGRESS senza `rilettura`). VERIFICA solo se non si puo' sapere o se anche la seconda non
+// rimane ('da_controllare'), oppure per una 'doppia'. La chiave e' o.rilettura (oggetto), mai il testo di `fase`.
+const senzaProto = x => Object.assign(Object.create(null), x);   // un esito come "__proto__" non deve trovare nulla
+const RIL_TITOLI = senzaProto({ da_controllare: 'Ricarica da controllare', doppia: 'Possibile doppia ricarica' });
+const RIL_FASI = senzaProto({ attesa: 'In attesa del reinserimento', da_controllare: RIL_TITOLI.da_controllare, doppia: RIL_TITOLI.doppia, confermata: 'Confermata al reinserimento' });
+function riletturaAperta(o) { const r = o && o.rilettura; return r && typeof r === 'object' && (o.stato === 'CHECK' || o.stato === 'VERIFICA') ? r : null; }
+// 'attesa' (solo in CHECK) | 'da_controllare' | 'doppia' | null
+function riletturaEsito(o) { const r = riletturaAperta(o); return !r ? null : RIL_TITOLI[r.esito] ? r.esito : r.esito === 'attesa' && o.stato === 'CHECK' ? 'attesa' : null; }
+function euroIt(n) { const v = Number(n); return n === null || n === undefined || n === '' || !isFinite(v) ? '—' : '€' + v.toFixed(2).replace('.', ','); }
+// Un altro ordine della stessa card che aspetta la rilettura: prima quello fermo in VERIFICA.
+function ordinePrecedente(cliente, escluso) {
+    const l = ordini.filter(x => String(x.cliente) === String(cliente) && x !== escluso && !(escluso && String(x.id) === String(escluso.id)) && riletturaAperta(x));
+    return l.find(x => x.stato === 'VERIFICA') || l[0] || null;
+}
+function dopoPrecedente(o) {
+    if ((o.stato || 'PENDING') !== 'PENDING') return null;
+    const p = ordinePrecedente(o.cliente, o);
+    if (!p) return null;
+    const fermo = p.stato === 'VERIFICA', n = '#' + idOrdineVisibile(p);
+    return { fermo, testo: fermo ? 'fermo: prima va chiuso ' + n : 'parte dopo la conferma di ' + n };
+}
+function riletturaBadge(o) {
+    const b = (rosso, t) => `<span class="conferme-badge ${rosso ? 'conferme-mancante" data-ob="doppia' : 'conferme-attesa" data-ob="rilettura'}">${_escH(t)}</span>`;
+    const e = riletturaEsito(o);
+    if (e) return e === 'doppia' ? b(true, '🔴 possibile doppia ricarica') : b(false, e === 'attesa' ? '⏳ reinserisci la tessera dopo 1 minuto' : '⚠️ da controllare');
+    const d = dopoPrecedente(o);
+    return d ? b(false, (d.fermo ? '⚠️ ' : '⏳ ') + d.testo) : '';
+}
+function riquadroRilettura(o) {
+    const e = riletturaEsito(o), r = o.rilettura, chiude = '<small>Controlla il credito, poi un admin chiude l\'ordine.</small>';
+    if (e === 'attesa') return `<div class="ril-box">Ricarica fatta: reinserisci la tessera dopo 1 minuto<small>Credito ${euroIt(r.prima)} → ${euroIt(r.atteso)}. Se il credito non è salito, LocalLink ricarica di nuovo da solo.</small></div>`;
+    if (e === 'da_controllare') return `<div class="ril-box">⚠️ ${RIL_TITOLI[e]}<small>Prima ${euroIt(r.prima)} · Letto ${euroIt(r.letto)}</small>${o.motivoVerifica ? `<small>${_escH(nomeNuovo(o.motivoVerifica))}</small>` : ''}${chiude}</div>`;
+    if (e) return `<div class="ril-box grave">${RIL_TITOLI[e]}<small>Prima ${euroIt(r.prima)} · Atteso ${euroIt(r.atteso)} · Letto ${euroIt(r.letto)}</small><small>Non viene ricaricata di nuovo da sola.</small>${chiude}</div>`;
+    return '';
+}
+function precedenteHtml(o) { const d = dopoPrecedente(o); return d ? `<div class="ril-box">${d.fermo ? '⚠️ ' : ''}${_escH(d.testo.charAt(0).toUpperCase() + d.testo.slice(1))}</div>` : ''; }
+function notaPrecedente(cl) {
+    const p = ordinePrecedente(cl, null);
+    return p && p.stato === 'CHECK' ? `<div class="lan-nota" style="margin:12px 0 0">La ricarica precedente (#${_escH(idOrdineVisibile(p))}, €${_escH(p.importo)}) non è ancora confermata: quando la tessera viene reinserita (dopo 1 minuto) si controlla quella, poi parte questa.</div>` : '';
+}
+
 // v146: SBLOCCA ORDINE BLOCCATO (solo admin; mai esegue ricariche). Sposta in registro un ordine rimasto
 // IN_PROGRESS/CHECK/VERIFICA oltre la scadenza, con esito VERIFICA_MANUALE o CANCELED e nota obbligatoria.
 // Ordine sicuro: PRIMA registro/{id}, POI transazione che cancella il pendente solo se lo stato e' ancora statoVisto.
@@ -4114,6 +4177,7 @@ const ORE_SBLOCCO_SENZA_SCADENZA = 72;
 function puoSbloccare(o, utente) {
     if (!o || !utente || utente.role !== 'admin') return false;
     if (!['IN_PROGRESS', 'CHECK', 'VERIFICA'].includes(o.stato)) return false;
+    if (o.rilettura && o.stato !== 'IN_PROGRESS') return true;   // v166: non scade mai, l'admin puo' chiuderlo subito
     if (!oreScadenza(o.scadenzaOre)) {
         const creato = parseDataOra(o.dataCreazione, o.oraCreazione);
         const da = Date.parse(o.saldoPrimaAt || '') || (creato ? creato.getTime() : NaN);
@@ -4332,7 +4396,7 @@ function saveLocal(){localStorage.setItem(KEYS.ordini,JSON.stringify(ordini));}
 async function apiGet(action,params={}){const q=new URLSearchParams({action,...params});const r=await fetch(`${API_URL}?${q}`);return await r.json();}
 function setSyncing(v){syncing=v;const d=document.getElementById('syncDot'),t=document.getElementById('syncTxt');if(v){d.classList.add('syncing');t.textContent='Sincronizzazione...';}else{d.classList.remove('syncing');t.textContent='Sincronizzato';}}
 async function sync(){if(!API_URL||syncing)return;setSyncing(true);try{const cd=await apiGet('getClienti');if(cd.clienti){clienti=cd.clienti;localStorage.setItem(KEYS.clienti,JSON.stringify(clienti));}const pd=await apiGet('getPendenti');const rd=await apiGet('getRegistro',{limit:100});registro=(rd.ordini||[]).map(o=>({...o,stato:o.statoFinale||o.stato}));const _isOpenSt=s=>['PENDING','IN_PROGRESS','CHECK','VERIFICA',''].includes(String(s||'PENDING').toUpperCase());const _isFinalSt=s=>!_isOpenSt(s);const _parseTS=(o)=>{const ds=String(o.dataChiusura||o.dataCreazione||'');let t=NaN;if(ds.includes('T')){t=Date.parse(ds);}else if(ds.includes('/')){const p=ds.split('/');if(p.length===3){t=Date.parse(new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0])));}}else if(ds.includes('-')){t=Date.parse(ds);} const tm=String(o.oraChiusura||o.oraCreazione||'');if(!isNaN(t)&&tm&&(!ds.includes('T'))){const mt=tm.match(/(\d{1,2}):(\d{2})/);if(mt){const d=new Date(t);d.setHours(parseInt(mt[1]),parseInt(mt[2]),0,0);t=d.getTime();}}return t;};const _matchLocalInRegistro=(lo)=>{const tLo=_parseTS(lo);let best=null,bestDiff=1e15;for(const r of registro){if(String(r.cliente)!==String(lo.cliente))continue;if(lo.importo!=null&&String(r.importo||'')!==String(lo.importo))continue;const tr=_parseTS(r);if(isNaN(tr)||isNaN(tLo))continue;const diff=Math.abs(tr-tLo);if(diff<bestDiff){bestDiff=diff;best=r;}}return (best&&bestDiff<=10*60*1000)?best:null;};let sOrdini=[...(pd.ordini||[])];try{const pendingIds=new Set(sOrdini.map(x=>String(x.id)));for(const oid of Object.keys(overrides||{})){if(!pendingIds.has(String(oid))){/* se non è più tra i pendenti, consideriamo confermato */ clearOverride(oid);}}}catch(e){}let nuoviOrdini=[];for(const so of sOrdini){nuoviOrdini.push({...so,localOnly:false});}for(const lo of ordini){if(lo.localOnly){const regMatch=_matchLocalInRegistro(lo);if(regMatch&&_isFinalSt(regMatch.stato||regMatch.statoFinale)){nuoviOrdini.push({...regMatch,localOnly:false});continue;}const existsOnSheets=sOrdini.find(so=>String(so.id)===String(lo.id)||String(so.cliente)===String(lo.cliente)&&so.dataCreazione===lo.dataCreazione&&so.oraCreazione===lo.oraCreazione);if(!existsOnSheets){nuoviOrdini.push(lo);}}}ordini=nuoviOrdini;ordini=applyOverridesToOrdini(ordini);checkExpiredOrders();saveLocal();render();}catch(e){console.error(e);}setSyncing(false);processQueue();}
-function checkExpiredOrders(){for(const o of ordini){/* v145: mai IN_PROGRESS/CHECK/VERIFICA ne' ordini presi dal canale LOCALE: la scadenza la gestisce l'esecutore */if((o.stato||'PENDING')==='PENDING'&&o.canale!=='LOCALE'){const cd=getCountdown(o);if(cd&&cd.expired){o.stato='EXPIRED';if(API_URL&&!o.localOnly){apiGet('aggiornaStato',{idOrdine:o.id,stato:'EXPIRED',note:'Ordine scaduto automaticamente'}).catch(e=>{});}}}}}
+function checkExpiredOrders(){for(const o of ordini){/* v145: mai IN_PROGRESS/CHECK/VERIFICA ne' ordini presi dal canale LOCALE: la scadenza la gestisce l'esecutore */if((o.stato||'PENDING')==='PENDING'&&o.canale!=='LOCALE'&&!o.rilettura){const cd=getCountdown(o);if(cd&&cd.expired){o.stato='EXPIRED';if(API_URL&&!o.localOnly){apiGet('aggiornaStato',{idOrdine:o.id,stato:'EXPIRED',note:'Ordine scaduto automaticamente'}).catch(e=>{});}}}}}
 // v158 - importo in euro interi. 500 e' il massimo del tastierino di ricarica del portale (docs/PORTALE-SHERLOCK.md).
 const IMPORTO_MIN=1,IMPORTO_MAX=500,IMPORTO_INIZIALE=20;   // dopo ogni ordine inserito si riparte da 20: l'ordine usa nuovo.importo, mai la variabile gia' azzerata
 function chgImporto(d){setImporto(Math.min(IMPORTO_MAX,Math.max(IMPORTO_MIN,importo+d)));}
@@ -4413,7 +4477,7 @@ async function bannerCreditoAttuale(cl,ancoraValida){return bannerCreditoHtml(aw
 // v156 - mentre si legge il credito l'operatore puo' cambiare card, importo o scadenza, o rifare la verifica:
 // la conferma si apre solo se i dati sono ancora quelli verificati (inviaOrdine usa quelli dei campi).
 let _richVerifica=0;
-async function verificaOrdine(){const ric=++_richVerifica,impV=importo,scadV=scadenza;const cl=document.getElementById('cardInput').value.trim();if(!cl){showAlert('Inserisci card','error');return;}const aperto=ordini.find(o=>String(o.cliente)===String(cl)&&['PENDING','IN_PROGRESS','VERIFICA'].includes(String(o.stato||'PENDING').toUpperCase()));if(aperto){const displayId=aperto.localOnly?'...':idOrdineVisibile(aperto);const rows=`<div class="modal-row"><span class="modal-label">Card:</span><span class="modal-value">${_escH(cl)}</span></div>`+`<div class="modal-row"><span class="modal-label">Importo:</span><span class="modal-value">€${importo}</span></div>`+`<div class="modal-row"><span class="modal-label">Scadenza:</span><span class="modal-value">${testoScadenza(scadenza)}</span></div>`;const extra=`<div style="margin-top:14px;padding:12px;border-radius:14px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.12)">`+`<div style=\"font-weight:800;margin-bottom:6px\">Ordine aperto (da cancellare)</div>`+`<div class=\"modal-row\"><span class=\"modal-label\">ID:</span><span class=\"modal-value\">#${_escH(displayId)}</span></div>`+`<div class=\"modal-row\"><span class=\"modal-label\">Stato:</span><span class=\"modal-value\" data-esito=\"${_escH(statoItemClass(aperto))}\">${_escH(aperto.stato||'PENDING')}</span></div>`+`<div class=\"modal-row\"><span class=\"modal-label\">Creato:</span><span class=\"modal-value\">${_escH(formatData(aperto.dataCreazione)||'')} ${_escH(aperto.oraCreazione)}</span></div>`+`<div class=\"modal-row\"><span class=\"modal-label\">Scadenza:</span><span class=\"modal-value\">${testoScadenza(aperto.scadenzaOre)}</span></div>`+`</div>`+`<div style=\"text-align:center;margin-top:10px;opacity:.9\">Per inserire un nuovo ordine, <b>cancella prima l'ordine aperto</b>.</div>`;document.getElementById('warningText').textContent=`⚠️ Card ${cl} ha già un ordine aperto. Cancella l'ordine aperto per inserirne un altro.`;document.getElementById('warningContent').innerHTML=rows+extra;setWarningMode('pending',aperto);openModal('modalWarning');return;}const _regC=cardsRegistry[String(cl)]||null;const _capoC=(_regC&&(_regC.intestatario||_regC.unita))?`<div class="modal-row"><span class="modal-label">Inquilino:</span><span class="modal-value">${_regC.intestatario?`<span style="color:#fff">👤</span> ${_escH(_regC.intestatario)}`:''}${_regC.unita?` <span style="color:#94a3b8">-</span> 🏠 ${_escH(_regC.unita)}`:''}</span></div>`:'';const rows=`<div class="modal-row"><span class="modal-label">Card:</span><span class="modal-value">${_escH(cl)}</span></div>`+_capoC+`<div class="modal-row"><span class="modal-label">Importo:</span><span class="modal-value">€${importo}</span></div><div class="modal-row"><span class="modal-label">Scadenza:</span><span class="modal-value">${testoScadenza(scadenza)}</span></div>`;const _credBanner=await bannerCreditoAttuale(cl,()=>ric===_richVerifica);if(ric!==_richVerifica)return;if(document.getElementById('cardInput').value.trim()!==cl||importo!==impV||scadenza!==scadV||tastierinoAperto()){showAlert('Dati cambiati durante il controllo: ripeti la verifica','error');return;}document.getElementById('confermaContent').innerHTML=_credBanner+rows;const getTS=(o)=>{const ds=(o.dataChiusura||o.dataCreazione||'').toString().trim();if(!ds)return 0;
+async function verificaOrdine(){const ric=++_richVerifica,impV=importo,scadV=scadenza;const cl=document.getElementById('cardInput').value.trim();if(!cl){showAlert('Inserisci card','error');return;}const aperto=ordini.find(o=>String(o.cliente)===String(cl)&&['PENDING','IN_PROGRESS','VERIFICA'].includes(String(o.stato||'PENDING').toUpperCase()));if(aperto){const displayId=aperto.localOnly?'...':idOrdineVisibile(aperto);const rows=`<div class="modal-row"><span class="modal-label">Card:</span><span class="modal-value">${_escH(cl)}</span></div>`+`<div class="modal-row"><span class="modal-label">Importo:</span><span class="modal-value">€${importo}</span></div>`+`<div class="modal-row"><span class="modal-label">Scadenza:</span><span class="modal-value">${testoScadenza(scadenza)}</span></div>`;const extra=`<div style="margin-top:14px;padding:12px;border-radius:14px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.12)">`+`<div style=\"font-weight:800;margin-bottom:6px\">Ordine aperto (da cancellare)</div>`+`<div class=\"modal-row\"><span class=\"modal-label\">ID:</span><span class=\"modal-value\">#${_escH(displayId)}</span></div>`+`<div class=\"modal-row\"><span class=\"modal-label\">Stato:</span><span class=\"modal-value\" data-esito=\"${_escH(statoItemClass(aperto))}\">${_escH(aperto.stato||'PENDING')}</span></div>`+`<div class=\"modal-row\"><span class=\"modal-label\">Creato:</span><span class=\"modal-value\">${_escH(formatData(aperto.dataCreazione)||'')} ${_escH(aperto.oraCreazione)}</span></div>`+`<div class=\"modal-row\"><span class=\"modal-label\">Scadenza:</span><span class=\"modal-value\">${testoScadenza(aperto.scadenzaOre)}</span></div>`+`</div>`+`<div style=\"text-align:center;margin-top:10px;opacity:.9\">Per inserire un nuovo ordine, <b>cancella prima l'ordine aperto</b>.</div>`;document.getElementById('warningText').textContent=`⚠️ Card ${cl} ha già un ordine aperto. Cancella l'ordine aperto per inserirne un altro.`;document.getElementById('warningContent').innerHTML=rows+extra;setWarningMode('pending',aperto);openModal('modalWarning');return;}const _regC=cardsRegistry[String(cl)]||null;const _capoC=(_regC&&(_regC.intestatario||_regC.unita))?`<div class="modal-row"><span class="modal-label">Inquilino:</span><span class="modal-value">${_regC.intestatario?`<span style="color:#fff">👤</span> ${_escH(_regC.intestatario)}`:''}${_regC.unita?` <span style="color:#94a3b8">-</span> 🏠 ${_escH(_regC.unita)}`:''}</span></div>`:'';let rows=`<div class="modal-row"><span class="modal-label">Card:</span><span class="modal-value">${_escH(cl)}</span></div>`+_capoC+`<div class="modal-row"><span class="modal-label">Importo:</span><span class="modal-value">€${importo}</span></div><div class="modal-row"><span class="modal-label">Scadenza:</span><span class="modal-value">${testoScadenza(scadenza)}</span></div>`;const _credBanner=await bannerCreditoAttuale(cl,()=>ric===_richVerifica);if(ric!==_richVerifica)return;if(document.getElementById('cardInput').value.trim()!==cl||importo!==impV||scadenza!==scadV||tastierinoAperto()){showAlert('Dati cambiati durante il controllo: ripeti la verifica','error');return;}rows+=notaPrecedente(cl);document.getElementById('confermaContent').innerHTML=_credBanner+rows;const getTS=(o)=>{const ds=(o.dataChiusura||o.dataCreazione||'').toString().trim();if(!ds)return 0;
   if(ds.includes('T')){const t=Date.parse(ds);return isNaN(t)?0:t;}
   if(ds.includes('/')){const p=ds.split('/');if(p.length===3){const d=new Date(parseInt(p[2],10),parseInt(p[1],10)-1,parseInt(p[0],10));const t=d.getTime();return isNaN(t)?0:t;}}
   if(ds.includes('-')){let t=Date.parse(ds);if(!isNaN(t))return t;const p=ds.split('-');if(p.length>=3){const d=new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10));t=d.getTime();return isNaN(t)?0:t;}}
@@ -4465,11 +4529,11 @@ function parseDataOra(data,ora){if(!data||!ora)return null;let d,m,y;if(typeof d
 // v163 - scadenzaOre 0 (o assente, o non valida) = senza scadenza: l'ordine resta finche' non si ricarica o si annulla.
 function oreScadenza(v){const n=Number(v);return n>0&&isFinite(n)?n:0;}
 function testoScadenza(v){const n=oreScadenza(v);return n?n+'h':'Senza scadenza';}
-function getCountdown(o){const ore=oreScadenza(o.scadenzaOre);if(!o.dataCreazione||!o.oraCreazione||!ore)return null;const created=parseDataOra(o.dataCreazione,o.oraCreazione);if(!created)return null;const scadenza=new Date(created.getTime()+ore*60*60*1000);const now=new Date();const diff=scadenza-now;if(diff<=0)return{text:'Scaduto!',expired:true};const h=Math.floor(diff/(1000*60*60));const m=Math.floor((diff%(1000*60*60))/(1000*60));const s=Math.floor((diff%(1000*60))/1000);return{text:`${h}h ${m}m ${s}s`,expired:false};}
+function getCountdown(o){const ore=oreScadenza(o.scadenzaOre);if(!o.dataCreazione||!o.oraCreazione||!ore||o.rilettura)return null;const created=parseDataOra(o.dataCreazione,o.oraCreazione);if(!created)return null;const scadenza=new Date(created.getTime()+ore*60*60*1000);const now=new Date();const diff=scadenza-now;if(diff<=0)return{text:'Scaduto!',expired:true};const h=Math.floor(diff/(1000*60*60));const m=Math.floor((diff%(1000*60*60))/(1000*60));const s=Math.floor((diff%(1000*60))/1000);return{text:`${h}h ${m}m ${s}s`,expired:false};}
 function renderCountdowns(){document.querySelectorAll('.countdown-timer').forEach(el=>{const oid=el.dataset.id;const o=ordini.find(x=>String(x.id)===oid||String(x.localId)===oid);if(o){const cd=getCountdown(o);if(cd){el.textContent=cd.text;el.style.color=cd.expired?'#ef4444':'#fbbf24';}}});if(detailCountdownInterval&&selOrdine){const cd=getCountdown(selOrdine);const el=document.getElementById('detailCountdown');if(el&&cd){el.textContent=cd.text;el.style.color=cd.expired?'#ef4444':'#fbbf24';}}}
 let detailCountdownInterval=null;
 setInterval(renderCountdowns,1000);
-function showDettaglio(o){selOrdine=o;detailCountdownInterval=true;const displayId=o.localOnly?'...':idOrdineVisibile(o);const cd=getCountdown(o);const cdHtml=(o.stato==='PENDING'||o.stato==='IN_PROGRESS'||o.stato==='CHECK'||!o.stato)&&cd?`<div style="text-align:center;padding:14px;margin-bottom:18px;background:rgba(0,0,0,0.3);border-radius:14px;border:1px solid rgba(255,255,255,0.1)"><span style="color:#94a3b8">⏱️ Scade tra: </span><span id="detailCountdown" class="countdown-timer" style="font-size:1.3em;font-weight:bold;color:${cd.expired?'#ef4444':'#fbbf24'}">${cd.text}</span></div>`:'';document.getElementById('dettaglioTitle').textContent=`Ordine #${displayId}`;let c=cdHtml+`<div class="modal-row"><span class="modal-label">Card:</span><span class="modal-value"><a href="#" onclick="apriDettaglioCard(${_escH(JSON.stringify(String(o.cliente)))});return false;" style="color:#60a5fa;text-decoration:underline;cursor:pointer;font-weight:bold">${_escH(o.cliente)}</a></span></div><div class="modal-row"><span class="modal-label">Importo:</span><span class="modal-value">€${_escH(o.importo)}</span></div><div class="modal-row"><span class="modal-label">Stato:</span><span class="modal-value" data-esito="${_escH(esitoOb(o))}" data-avviso="${_escH(avvisoOb(o))}">${_escH(statoLabel(o))}</span></div><div class="modal-row"><span class="modal-label">Creato:</span><span class="modal-value">${_escH(formatData(o.dataCreazione))} ${_escH(o.oraCreazione)}</span></div><div class="modal-row"><span class="modal-label">Creato da:</span><span class="modal-value">${_escH(o.creatoDa||'-')}</span></div><div class="modal-row"><span class="modal-label">Scadenza:</span><span class="modal-value">${testoScadenza(o.scadenzaOre)}${scadenzaModificabile(o)?'<button type="button" class="scad-cambia" onclick="apriScadenza()">Cambia</button>':''}</span></div><div id="scadBox"></div>${ultimoCambioScadenza(o)}`;if(o.stato==='DONE'||o.stato==='EXPIRED'||o.stato==='FAILED'){c+=`<div class="modal-row"><span class="modal-label">Chiuso:</span><span class="modal-value">${_escH(formatData(o.dataChiusura)||'-')} ${_escH(o.oraChiusura)}</span></div>`;if(o.chiusoDa)c+=`<div class="modal-row"><span class="modal-label">Chiuso da:</span><span class="modal-value">${_escH(o.chiusoDa)}</span></div>`;}if(o.stato==='CANCELED'){c+=`<div class="modal-row"><span class="modal-label">Cancellato:</span><span class="modal-value">${_escH(formatData(o.dataCancellazione))} ${_escH(o.oraCancellazione)}</span></div><div class="modal-row"><span class="modal-label">Cancellato da:</span><span class="modal-value">${_escH(o.cancellatoDa||'-')}</span></div>`;}c+=dettaglioNuoviCampiHtml(o);if(o.note)c+=`<div class="modal-row"><span class="modal-label">Note:</span><span class="modal-value">${_escH(notaOrdineVisibile(o))}</span></div>`;if(o.credito)c+=`<div class="modal-row"><span class="modal-label">Credito:</span><span class="modal-value">€${_escH(o.credito)}</span></div>`;if(o.localOnly)c+=`<div class="modal-row"><span class="modal-label">⚠️</span><span class="modal-value" style="color:#f59e0b">In attesa sync</span></div>`;document.getElementById('dettaglioContent').innerHTML=c;let btn='<button class="modal-btn modal-btn-cancel" onclick="closeModal(\'modalDettaglio\');detailCountdownInterval=false;">Chiudi</button>';if((o.stato||'PENDING')==='PENDING'&&!o.annullaRichiesto)btn+='<button class="modal-btn modal-btn-danger" onclick="confAnnulla()">'+(o.canale?'❌ Richiedi annullo':'❌ Annulla')+'</button>';if(puoSbloccare(o,currentUser))btn+='<button class="modal-btn modal-btn-warning" onclick="apriSblocca()">🔓 Sblocca ordine bloccato</button>';document.getElementById('dettaglioBtn').innerHTML=btn;openModal('modalDettaglio');}
+function showDettaglio(o){selOrdine=o;detailCountdownInterval=true;const displayId=o.localOnly?'...':idOrdineVisibile(o);const cd=getCountdown(o);const cdHtml=riletturaEsito(o)?riquadroRilettura(o):(o.stato==='PENDING'||o.stato==='IN_PROGRESS'||o.stato==='CHECK'||!o.stato)&&cd?`<div style="text-align:center;padding:14px;margin-bottom:18px;background:rgba(0,0,0,0.3);border-radius:14px;border:1px solid rgba(255,255,255,0.1)"><span style="color:#94a3b8">⏱️ Scade tra: </span><span id="detailCountdown" class="countdown-timer" style="font-size:1.3em;font-weight:bold;color:${cd.expired?'#ef4444':'#fbbf24'}">${cd.text}</span></div>`:'';document.getElementById('dettaglioTitle').textContent=`Ordine #${displayId}`;let c=cdHtml+precedenteHtml(o)+`<div class="modal-row"><span class="modal-label">Card:</span><span class="modal-value"><a href="#" onclick="apriDettaglioCard(${_escH(JSON.stringify(String(o.cliente)))});return false;" style="color:#60a5fa;text-decoration:underline;cursor:pointer;font-weight:bold">${_escH(o.cliente)}</a></span></div><div class="modal-row"><span class="modal-label">Importo:</span><span class="modal-value">€${_escH(o.importo)}</span></div><div class="modal-row"><span class="modal-label">Stato:</span><span class="modal-value" data-esito="${_escH(esitoOb(o))}" data-avviso="${_escH(avvisoOb(o))}">${_escH(statoLabel(o))}</span></div><div class="modal-row"><span class="modal-label">Creato:</span><span class="modal-value">${_escH(formatData(o.dataCreazione))} ${_escH(o.oraCreazione)}</span></div><div class="modal-row"><span class="modal-label">Creato da:</span><span class="modal-value">${_escH(o.creatoDa||'-')}</span></div><div class="modal-row"><span class="modal-label">Scadenza:</span><span class="modal-value">${testoScadenza(o.scadenzaOre)}${scadenzaModificabile(o)?'<button type="button" class="scad-cambia" onclick="apriScadenza()">Cambia</button>':''}</span></div><div id="scadBox"></div>${ultimoCambioScadenza(o)}`;if(o.stato==='DONE'||o.stato==='EXPIRED'||o.stato==='FAILED'){c+=`<div class="modal-row"><span class="modal-label">Chiuso:</span><span class="modal-value">${_escH(formatData(o.dataChiusura)||'-')} ${_escH(o.oraChiusura)}</span></div>`;if(o.chiusoDa)c+=`<div class="modal-row"><span class="modal-label">Chiuso da:</span><span class="modal-value">${_escH(o.chiusoDa)}</span></div>`;}if(o.stato==='CANCELED'){c+=`<div class="modal-row"><span class="modal-label">Cancellato:</span><span class="modal-value">${_escH(formatData(o.dataCancellazione))} ${_escH(o.oraCancellazione)}</span></div><div class="modal-row"><span class="modal-label">Cancellato da:</span><span class="modal-value">${_escH(o.cancellatoDa||'-')}</span></div>`;}c+=dettaglioNuoviCampiHtml(o);if(o.note)c+=`<div class="modal-row"><span class="modal-label">Note:</span><span class="modal-value">${_escH(notaOrdineVisibile(o))}</span></div>`;if(o.credito)c+=`<div class="modal-row"><span class="modal-label">Credito:</span><span class="modal-value">€${_escH(o.credito)}</span></div>`;if(o.localOnly)c+=`<div class="modal-row"><span class="modal-label">⚠️</span><span class="modal-value" style="color:#f59e0b">In attesa sync</span></div>`;document.getElementById('dettaglioContent').innerHTML=c;let btn='<button class="modal-btn modal-btn-cancel" onclick="closeModal(\'modalDettaglio\');detailCountdownInterval=false;">Chiudi</button>';if((o.stato||'PENDING')==='PENDING'&&!o.annullaRichiesto)btn+='<button class="modal-btn modal-btn-danger" onclick="confAnnulla()">'+(o.canale?'❌ Richiedi annullo':'❌ Annulla')+'</button>';if(puoSbloccare(o,currentUser))btn+=o.rilettura&&!firebaseConnected?'<button class="modal-btn modal-btn-warning" disabled style="opacity:.45;cursor:default">🔓 Sblocco: serve Internet</button>':'<button class="modal-btn modal-btn-warning" onclick="apriSblocca()">🔓 Sblocca ordine bloccato</button>';document.getElementById('dettaglioBtn').innerHTML=btn;openModal('modalDettaglio');}
 // v164 - Scadenza cambiata dal dettaglio: solo ordini in attesa. Le ore si contano sempre dalla creazione.
 // `scadenzaCambi` = [{at (ms), da, prima, dopo}]: vale l'ultimo; la scatolina unisce i suoi con questi.
 const SCADENZE=[72,96,0];
@@ -4568,7 +4632,7 @@ function statoConfermeLocale(o){
           tessera:k.tessera==='si'?'si':k.tessera==='no'?'mancante':'attesa'};
 }
 function notaOrdineVisibile(o){
-  const n=String(o.note||'');
+  const n=nomeNuovo(o.note);
   return o.canale==='LOCALE'?n.replace(' (S02 in attesa)','').replace('eseguita dal centralino locale','eseguita in locale'):n;
 }
 function confermeHtml(o){const loc=statoConfermeLocale(o);if(loc){if(loc.nonRicaricata)return '<span class="conferme-badge conferme-mancante" data-ob="nonric" title="La tessera aveva già più credito del previsto: nessuna ricarica inviata">⚠️ non ricaricata</span>';const ic=v=>v==='si'?'✅':v==='mancante'?'⚠️':'⏳';const v=[loc.locale,loc.tessera],ma=v.includes('mancante'),at=v.includes('attesa');return `<span class="conferme-badge${ma?' conferme-mancante':at?' conferme-attesa':''}" title="Ricarica confermata dalla cassa: ${loc.locale} · Tessera riletta: ${loc.tessera}">${ic(loc.locale)} locale ${ic(loc.tessera)} tessera${ma?' · ⚠️ da verificare':at?' · ⏳ in verifica':''}</span>`;}if(!o||(!o.confermaPortale&&!o.confermaTessera))return '';const ic=v=>v==='si'?'✅':v==='mancante'?'⚠️':(v==='attesa'||!v)?'⏳':'➖';const vals=[o.confermaPortale,o.confermaTessera];const mancante=vals.includes('mancante');const attesa=vals.some(v=>v==='attesa'||!v);const extra=mancante?' · ⚠️ da verificare':attesa?' · ⏳ in verifica':'';return `<span class="conferme-badge${mancante?' conferme-mancante':attesa?' conferme-attesa':''}" title="Portale: ${_escH(o.confermaPortale||'attesa')} · Tessera: ${_escH(o.confermaTessera||'attesa')}">${ic(o.confermaPortale)} portale ${ic(o.confermaTessera)} tessera${extra}</span>`;}
@@ -4620,9 +4684,9 @@ const plPalla=(s,c='',st='')=>`<i class="pl-b ${plColori(s)} ${c}" style="${st}"
 const plCambio=(prima,dopo,D)=>plPalla(prima,'esce',`${D(320)};--q:260ms`)+plPalla(dopo,'entra',D());
 const PL_FERMO=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 /* stato; prima = stato di prima (solo se il cambio l'abbiamo visto accadere); da = quando è cambiato; daPrima = quando era cominciato quello prima; ora */
-function pallaHtml(stato,{lungo=false,doppio=false,prima=null,da=0,daPrima=0,ora=0}={}){
+function pallaHtml(stato,{lungo=false,doppio=false,prima=null,da=0,daPrima=0,ora=0,titolo=PL_TITOLI[stato]}={}){
   if(PL_FERMO.matches)prima=null;
-  const e=ora-da,D=(r=0)=>`--d:${Math.round(r-e)}ms`,fin=x=>`<span class="pl ${plColori(stato)}${lungo?' pl-lungo':doppio?' pl-doppio':''}" role="img" aria-label="${PL_TITOLI[stato]}" title="${PL_TITOLI[stato]}">${x}</span>`;
+  const e=ora-da,D=(r=0)=>`--d:${Math.round(r-e)}ms`,fin=x=>`<span class="pl ${plColori(stato)}${lungo?' pl-lungo':doppio?' pl-doppio':''}" role="img" aria-label="${titolo}" title="${titolo}">${x}</span>`;
   /* il giro è agganciato all'inizio dello stato: ridisegnando la riga riprende dallo stesso angolo */
   const segno=(s,inizio)=>s==='in_progress'?plSvg(plFrecce(),'gira',`--f:${-Math.round((ora-inizio)%1500)}ms`):s==='pending'?PL_SEGNI.pending().replace('style=""',`style="--f:${-Math.round(ora%2600)}ms"`):PL_SEGNI[s]();
   if(prima&&stato==='done'&&e<900)return fin(plCambio(prima,stato,D)+`<span class="pl-e ${plColori(prima)} soloanima chiude" style="${D()}">${segno(prima,daPrima)}</span>`+plSvg(plSpunta('scrive',D(170))));
@@ -4649,7 +4713,8 @@ function creaMemoria(){const m=new Map(),scritte=new Set();let g=0;
 const plMemoria=creaMemoria();
 /* la pallina di una riga ordine; chiusura = data di chiusura già letta da render() */
 function pallaRiga(o,chiusura){const e=esitoOb(o),s=e==='non_ricaricata'?'nonric':e;if(!PL_SEGNI[s]&&s!=='in_progress')return '';
-  return pallaHtml(s,{...plMemoria(String(o.id||o.localId),s,!!chiusura&&Math.abs(Date.now()-chiusura)<180000),...plNumero(o)});}
+  const r=o.rilettura?riletturaEsito(o):null;
+  return pallaHtml(s,{...plMemoria(String(o.id||o.localId),s,!!chiusura&&Math.abs(Date.now()-chiusura)<180000),...plNumero(o),...(r?{titolo:r==='attesa'?'Ricarica fatta: da confermare al reinserimento':RIL_TITOLI[r]}:{})});}
 /* il numero della riga (testo già passato da _escH); quello doppio prende due etichette per lo stile, il testo non cambia */
 const plId=v=>('#'+v).replace(/^(.+) (\(S-\w+\))$/,'<small class="pl-num">$1 <small class="pl-prov">$2</small></small>');
 /* «#S-070001» è lungo; «#101 (S-070001)», dalla scatolina, sul telefono va su due righe piccole */
@@ -4657,7 +4722,7 @@ function plNumero(o){const v=o.localOnly?'':String(idOrdineVisibile(o)),doppio=v
 /* colore delle frecce: si aggiunge una volta sola alla pagina */
 function plPrepara(){const d=document.createElement('div');d.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="plCoda" gradientUnits="userSpaceOnUse" x1="-14" y1="15" x2="-4" y2="-18"><stop offset="0" stop-color="#7a3d00"/><stop offset=".3" stop-color="#e58a00"/><stop offset=".62" stop-color="#ffc40a"/><stop offset="1" stop-color="#ffd21a"/></linearGradient></defs></svg>`;document.body.appendChild(d);}
 
-function render(){const cont=document.getElementById('ordiniList');plMemoria.nuovo();const now=new Date();const giorni30=30*24*60*60*1000;const mesiIt={gen:0,feb:1,mar:2,apr:3,mag:4,giu:5,lug:6,ago:7,set:8,ott:9,nov:10,dic:11};const parseDataEvento=(e)=>{const d=e.dataOra||e.registratoIl||'';if(!d)return null;if(d.includes('T'))return new Date(d);const match=d.match(/(\d{1,2})\s+(\w{3})\s+(\d{4})\s+(\d{1,2}):(\d{2}):?(\d{2})?/i);if(match){const giorno=parseInt(match[1]);const mese=mesiIt[match[2].toLowerCase()];const anno=parseInt(match[3]);const ora=parseInt(match[4])||0;const min=parseInt(match[5])||0;const sec=parseInt(match[6])||0;if(mese!==undefined)return new Date(anno,mese,giorno,ora,min,sec);}return null;};const parseDataOrdine=(o)=>{const ds=o.dataChiusura||o.dataCreazione||'';const ts=o.oraChiusura||o.oraCreazione||'00:00';let d=null;if(ds.includes('T')){d=new Date(ds);}else if(ds.includes('/')){const p=ds.split('/');d=new Date(p[2],p[1]-1,p[0]);}else if(ds.includes('-')){d=new Date(ds);}if(d&&ts){const tm=ts.match(/(\d{1,2}):(\d{2})/);if(tm)d.setHours(parseInt(tm[1]),parseInt(tm[2]));}return d;};if(filter==='card'){renderListaCard();return;}if(filter==='dimenticate'){renderCardDimenticate();return;}if(filter==='eventi'){let list=eventi.filter(e=>{const tipoOrig=(e.evento||'').toLowerCase();return !tipoOrig.includes('righe di log');}).filter(matchSearch);list=list.filter(e=>{const tipoOrig=(e.evento||'').toLowerCase();if(tipoOrig.includes('ricarica'))return searchFiltersEventi.includes('ricarica');if(tipoOrig.includes('scarico'))return searchFiltersEventi.includes('scarico');if(tipoOrig.includes('vendita'))return searchFiltersEventi.includes('vendita');return searchFiltersEventi.includes('altro');});if(searchText&&!searchAllTime){list=list.filter(e=>{const d=parseDataEvento(e);return d&&(now-d)<giorni30;});}list.sort((a,b)=>{const dA=parseDataEvento(a);const dB=parseDataEvento(b);if(!dA&&!dB)return 0;if(!dA)return 1;if(!dB)return -1;return dB-dA;});const totale=list.length;eventiFilteredTotal=totale;const _contaGiorno={};list.forEach(e=>{const k=chiaveGiornoEvento(parseDataEvento(e));const c=_contaGiorno[k]||(_contaGiorno[k]={tot:0,lav:0,asc:0,ric:0});c.tot++;const t=(e.evento||'').toLowerCase();const sel=parseInt(e.selezioni)||0;if(t.includes('ricarica'))c.ric++;else if(t.includes('vendita')){if(sel===1||sel===3)c.lav++;else if(sel===2||sel===4)c.asc++;}});eventiHasMore=(eventiLoaded<totale)||(eventiCanLoadOlder&&!(searchText&&!searchAllTime));list=list.slice(0,eventiLoaded);if(!list.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div><p>'+(searchText?'Nessun risultato'+(searchAllTime?'':' (ultimi 30gg)'):'Nessun evento')+'</p></div>';return;}let html=list.map(e=>{const tipoOrig=(e.evento||'').toLowerCase();const credIni=parseFloat(e.creditoIniziale)||0;const valRic=parseFloat(e.valoreRicarica)||0;const prezzoSel=parseFloat(e.prezzoSelezione)||0;const selezioni=parseInt(e.selezioni)||0;let tipoDisplay='',bgColor='rgba(59,130,246,0.2)',borderColor='#3b82f6',creditoRimanente=0;const isManuale=tipoOrig.includes('manuale')&&!tipoOrig.includes('sherlock');if(tipoOrig.includes('ricarica')){tipoDisplay=isManuale?'📊 Ricarica Key/Card Manuale':'📊 Ricarica Key/Card Web';bgColor='rgba(34,197,94,0.2)';borderColor='#22c55e';creditoRimanente=credIni+valRic;return `<div class="ordine-item evento-ricarica" style="background:${bgColor};border-left-color:${borderColor}" data-ob="ric"><div class="ordine-head"><span class="ordine-id">${tipoDisplay}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(e.dataOra)}</span></div><div class="ordine-info" style="display:flex;justify-content:space-between;flex-wrap:wrap"><div><span>💳 <b style="font-size:1.3em">${_escH(e.cliente||'-')}</b></span><span style="margin-left:8px">💰 €${valRic}</span><span style="margin-left:8px">🔑 ${_escH(e.keycard||'-')}</span></div><div style="color:#22c55e;font-weight:bold">Credito €${creditoRimanente}</div></div></div>`;}else if(tipoOrig.includes('scarico')){tipoDisplay=isManuale?'📊 Scarico Key/Card Manuale':'📊 Scarico Key/Card Web';bgColor='rgba(239,68,68,0.2)';borderColor='#ef4444';creditoRimanente=0;return `<div class="ordine-item evento-scarico" style="background:${bgColor};border-left-color:${borderColor}" data-ob="sca"><div class="ordine-head"><span class="ordine-id">${tipoDisplay}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(e.dataOra)}</span></div><div class="ordine-info" style="display:flex;justify-content:space-between;flex-wrap:wrap"><div><span>💳 <b style="font-size:1.3em">${_escH(e.cliente||'-')}</b></span><span style="margin-left:8px">🔑 ${_escH(e.keycard||'-')}</span></div><div style="color:#ef4444;font-weight:bold">Credito €${creditoRimanente}</div></div></div>`;}else if(tipoOrig.includes('vendita')){const isLavatrice=(selezioni===1||selezioni===3);const isAsciugatrice=(selezioni===2||selezioni===4);let iconDevice='📊';if(isLavatrice){tipoDisplay=`🧺 Utilizzo Lavatrice N: ${selezioni}`;iconDevice='🧺';}else if(isAsciugatrice){tipoDisplay=`🌀 Utilizzo Asciugatrice N: ${selezioni}`;iconDevice='🌀';}else{tipoDisplay='📊 Utilizzo Device';iconDevice='📊';}bgColor='rgba(168,85,247,0.2)';borderColor='#a855f7';creditoRimanente=credIni-prezzoSel;return `<div class="ordine-item evento-vendita" style="background:${bgColor};border-left-color:${borderColor}" data-ob="${isLavatrice?'lav':isAsciugatrice?'asc':'alt'}"><div class="ordine-head"><span class="ordine-id">${tipoDisplay}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(e.dataOra)}</span></div><div class="ordine-info" style="display:flex;justify-content:space-between;flex-wrap:wrap"><div><span>💳 <b style="font-size:1.3em">${_escH(e.cliente||'-')}</b></span><span style="margin-left:8px">💵 €${prezzoSel}</span><span style="margin-left:8px">🔑 ${_escH(e.keycard||'-')}</span></div><div style="color:#a855f7;font-weight:bold">Credito €${creditoRimanente}</div></div></div>`;}else{return `<div class="ordine-item evento-altro" style="background:${bgColor};border-left-color:${borderColor}" data-ob="alt"><div class="ordine-head"><span class="ordine-id">📊 ${_escH(e.evento)}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(e.dataOra)}</span></div><div class="ordine-info"><span>💳 <b style="font-size:1.3em">${_escH(e.cliente||'-')}</b></span><span>🔑 ${_escH(e.keycard||'-')}</span><span>📍 ${_escH(e.sede||e.device||'-')}</span></div></div>`;}}).map((s,i)=>{const k=chiaveGiornoEvento(parseDataEvento(list[i]));const prev=i?chiaveGiornoEvento(parseDataEvento(list[i-1])):null;return (k!==prev?headerGiornoEvento(k,_contaGiorno[k]):'')+s;}).join('');if(eventiHasMore){html+=`<div id="loadMoreTrigger" style="text-align:center;padding:20px;color:#94a3b8"><span class="loading-spinner">⏳</span> Scorri per caricare altri...</div>`;}cont.innerHTML=html;return;}if(filter==='registro'){let list=[...registro].filter(matchSearch);list=list.filter(o=>{const st=(o.stato||o.statoFinale||'').toLowerCase();return searchFiltersRegistro.includes(st);});if(searchText&&!searchAllTime){list=list.filter(o=>{const d=parseDataOrdine(o);return d&&(now-d)<giorni30;});}const totale=list.length;registroHasMore=registroLoaded<totale;list=list.slice(0,registroLoaded);if(!list.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><p>'+(searchText?'Nessun risultato'+(searchAllTime?'':' (ultimi 30gg)'):'Nessun ordine nel registro')+'</p></div>';return;}let html=list.map(o=>{const st=(o.stato||o.statoFinale||'').toLowerCase();const displayId=idOrdineVisibile(o);return `<div class="ordine-item ordine-scheda ${_escH(statoItemClass(o))}" onclick="showDettaglio(${_escH(JSON.stringify(o))})"><div class="ordine-head">${pallaRiga(o,parseDataOrdine(o))}<span class="ordine-id">${plId(_escH(displayId))} <span style="margin-left:6px">💳 <b style="color:#fff">${_escH(o.cliente)}</b></span>${capoOrdineHtml(cardsRegistry[String(o.cliente)]||null)}</span><span class="ordine-stato ${_escH(statoClass(o))}">${_escH(statoLabel(o))}</span></div><div class="ordine-info" style="padding-left:90px"><span>💰 €${_escH(o.importo)}</span>${dataSchedaHtml(o)}<span class="ordine-acapo"></span><span>✍️ ${_escH(o.creatoDa||'-')}</span>${canaleIconHtml(o)}${confermeHtml(o)}</div></div>`;}).join('');if(registroHasMore){html+=`<div id="loadMoreTrigger" style="text-align:center;padding:20px;color:#94a3b8"><span class="loading-spinner">⏳</span> Scorri per caricare altri...</div>`;}cont.innerHTML=html;plAggancia(cont);return;}const h48=48*60*60*1000;let list=[];if(filter==='all'){const registroRecente=registro.filter(o=>{const d=parseDataOrdine(o);return d&&(now-d)<h48;}).map(o=>({...o,_fromRegistro:true}));list=[...ordini,...registroRecente].filter(matchSearch);}else if(filter==='pending'){list=[...ordini].filter(matchSearch).filter(o=>['PENDING','IN_PROGRESS','CHECK','VERIFICA'].includes(o.stato||'PENDING'));}else{list=[...ordini].filter(matchSearch);}list.sort((a,b)=>{if(a.localOnly&&!b.localOnly)return -1;if(!a.localOnly&&b.localOnly)return 1;const dA=parseDataOrdine(a)||new Date(0);const dB=parseDataOrdine(b)||new Date(0);return dB-dA;});if(!list.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📂</div><p>'+(searchText?'Nessun risultato':'Nessun ordine')+'</p></div>';return;}cont.innerHTML=list.map(o=>{const st=(o.stato||o.statoFinale||'PENDING').toLowerCase();const displayId=o.localOnly?'...':idOrdineVisibile(o);const cd=getCountdown(o);const showCd=(st==='pending'||st==='in_progress'||st==='check');const cdHtml=showCd&&cd?`<span>⏱️ <span class="countdown-timer" data-id="${_escH(o.id||o.localId)}" style="color:${cd.expired?'#ef4444':'#fbbf24'}">${cd.text}</span></span>`:showCd&&!oreScadenza(o.scadenzaOre)?`<span>⏱️ <span class="countdown-timer" style="color:#fbbf24">Senza scadenza</span></span>`:'';const dataDisplay=o._fromRegistro?dataSchedaHtml(o):`<span>🕐 <span>${_escH(formatData(o.dataCreazione))} </span>${_escH(o.oraCreazione)}</span>`;return `<div class="ordine-item ordine-scheda ${_escH(statoItemClass(o))} ${o.localOnly?'local-only':''}" onclick="showDettaglio(${_escH(JSON.stringify(o))})"><div class="ordine-head">${pallaRiga(o,parseDataOrdine(o))}<span class="ordine-id">${plId(_escH(displayId))} <span style="margin-left:6px">💳 <b style="color:#fff">${_escH(o.cliente)}</b></span>${capoOrdineHtml(cardsRegistry[String(o.cliente)]||null)}</span><span class="ordine-stato ${_escH(statoClass(o))}">${_escH(statoLabel(o))}</span></div><div class="ordine-info" style="padding-left:90px"><span>💰 €${_escH(o.importo)}</span>${dataDisplay}<span class="ordine-acapo"></span><span>✍️ ${_escH(o.creatoDa||'-')}</span>${canaleIconHtml(o)}${confermeHtml(o)}${cdHtml}</div></div>`;}).join('');plAggancia(cont);}
+function render(){const cont=document.getElementById('ordiniList');plMemoria.nuovo();const now=new Date();const giorni30=30*24*60*60*1000;const mesiIt={gen:0,feb:1,mar:2,apr:3,mag:4,giu:5,lug:6,ago:7,set:8,ott:9,nov:10,dic:11};const parseDataEvento=(e)=>{const d=e.dataOra||e.registratoIl||'';if(!d)return null;if(d.includes('T'))return new Date(d);const match=d.match(/(\d{1,2})\s+(\w{3})\s+(\d{4})\s+(\d{1,2}):(\d{2}):?(\d{2})?/i);if(match){const giorno=parseInt(match[1]);const mese=mesiIt[match[2].toLowerCase()];const anno=parseInt(match[3]);const ora=parseInt(match[4])||0;const min=parseInt(match[5])||0;const sec=parseInt(match[6])||0;if(mese!==undefined)return new Date(anno,mese,giorno,ora,min,sec);}return null;};const parseDataOrdine=(o)=>{const ds=o.dataChiusura||o.dataCreazione||'';const ts=o.oraChiusura||o.oraCreazione||'00:00';let d=null;if(ds.includes('T')){d=new Date(ds);}else if(ds.includes('/')){const p=ds.split('/');d=new Date(p[2],p[1]-1,p[0]);}else if(ds.includes('-')){d=new Date(ds);}if(d&&ts){const tm=ts.match(/(\d{1,2}):(\d{2})/);if(tm)d.setHours(parseInt(tm[1]),parseInt(tm[2]));}return d;};if(filter==='card'){renderListaCard();return;}if(filter==='dimenticate'){renderCardDimenticate();return;}if(filter==='eventi'){let list=eventi.filter(e=>{const tipoOrig=(e.evento||'').toLowerCase();return !tipoOrig.includes('righe di log');}).filter(matchSearch);list=list.filter(e=>{const tipoOrig=(e.evento||'').toLowerCase();if(tipoOrig.includes('ricarica'))return searchFiltersEventi.includes('ricarica');if(tipoOrig.includes('scarico'))return searchFiltersEventi.includes('scarico');if(tipoOrig.includes('vendita'))return searchFiltersEventi.includes('vendita');return searchFiltersEventi.includes('altro');});if(searchText&&!searchAllTime){list=list.filter(e=>{const d=parseDataEvento(e);return d&&(now-d)<giorni30;});}list.sort((a,b)=>{const dA=parseDataEvento(a);const dB=parseDataEvento(b);if(!dA&&!dB)return 0;if(!dA)return 1;if(!dB)return -1;return dB-dA;});const totale=list.length;eventiFilteredTotal=totale;const _contaGiorno={};list.forEach(e=>{const k=chiaveGiornoEvento(parseDataEvento(e));const c=_contaGiorno[k]||(_contaGiorno[k]={tot:0,lav:0,asc:0,ric:0});c.tot++;const t=(e.evento||'').toLowerCase();const sel=parseInt(e.selezioni)||0;if(t.includes('ricarica'))c.ric++;else if(t.includes('vendita')){if(sel===1||sel===3)c.lav++;else if(sel===2||sel===4)c.asc++;}});eventiHasMore=(eventiLoaded<totale)||(eventiCanLoadOlder&&!(searchText&&!searchAllTime));list=list.slice(0,eventiLoaded);if(!list.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div><p>'+(searchText?'Nessun risultato'+(searchAllTime?'':' (ultimi 30gg)'):'Nessun evento')+'</p></div>';return;}let html=list.map(e=>{const tipoOrig=(e.evento||'').toLowerCase();const credIni=parseFloat(e.creditoIniziale)||0;const valRic=parseFloat(e.valoreRicarica)||0;const prezzoSel=parseFloat(e.prezzoSelezione)||0;const selezioni=parseInt(e.selezioni)||0;let tipoDisplay='',bgColor='rgba(59,130,246,0.2)',borderColor='#3b82f6',creditoRimanente=0;const isManuale=tipoOrig.includes('manuale')&&!tipoOrig.includes('sherlock');if(tipoOrig.includes('ricarica')){tipoDisplay=isManuale?'📊 Ricarica Key/Card Manuale':'📊 Ricarica Key/Card Web';bgColor='rgba(34,197,94,0.2)';borderColor='#22c55e';creditoRimanente=credIni+valRic;return `<div class="ordine-item evento-ricarica" style="background:${bgColor};border-left-color:${borderColor}" data-ob="ric"><div class="ordine-head"><span class="ordine-id">${tipoDisplay}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(e.dataOra)}</span></div><div class="ordine-info" style="display:flex;justify-content:space-between;flex-wrap:wrap"><div><span>💳 <b style="font-size:1.3em">${_escH(e.cliente||'-')}</b></span><span style="margin-left:8px">💰 €${valRic}</span><span style="margin-left:8px">🔑 ${_escH(e.keycard||'-')}</span></div><div style="color:#22c55e;font-weight:bold">Credito €${creditoRimanente}</div></div></div>`;}else if(tipoOrig.includes('scarico')){tipoDisplay=isManuale?'📊 Scarico Key/Card Manuale':'📊 Scarico Key/Card Web';bgColor='rgba(239,68,68,0.2)';borderColor='#ef4444';creditoRimanente=0;return `<div class="ordine-item evento-scarico" style="background:${bgColor};border-left-color:${borderColor}" data-ob="sca"><div class="ordine-head"><span class="ordine-id">${tipoDisplay}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(e.dataOra)}</span></div><div class="ordine-info" style="display:flex;justify-content:space-between;flex-wrap:wrap"><div><span>💳 <b style="font-size:1.3em">${_escH(e.cliente||'-')}</b></span><span style="margin-left:8px">🔑 ${_escH(e.keycard||'-')}</span></div><div style="color:#ef4444;font-weight:bold">Credito €${creditoRimanente}</div></div></div>`;}else if(tipoOrig.includes('vendita')){const isLavatrice=(selezioni===1||selezioni===3);const isAsciugatrice=(selezioni===2||selezioni===4);let iconDevice='📊';if(isLavatrice){tipoDisplay=`🧺 Utilizzo Lavatrice N: ${selezioni}`;iconDevice='🧺';}else if(isAsciugatrice){tipoDisplay=`🌀 Utilizzo Asciugatrice N: ${selezioni}`;iconDevice='🌀';}else{tipoDisplay='📊 Utilizzo Device';iconDevice='📊';}bgColor='rgba(168,85,247,0.2)';borderColor='#a855f7';creditoRimanente=credIni-prezzoSel;return `<div class="ordine-item evento-vendita" style="background:${bgColor};border-left-color:${borderColor}" data-ob="${isLavatrice?'lav':isAsciugatrice?'asc':'alt'}"><div class="ordine-head"><span class="ordine-id">${tipoDisplay}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(e.dataOra)}</span></div><div class="ordine-info" style="display:flex;justify-content:space-between;flex-wrap:wrap"><div><span>💳 <b style="font-size:1.3em">${_escH(e.cliente||'-')}</b></span><span style="margin-left:8px">💵 €${prezzoSel}</span><span style="margin-left:8px">🔑 ${_escH(e.keycard||'-')}</span></div><div style="color:#a855f7;font-weight:bold">Credito €${creditoRimanente}</div></div></div>`;}else{return `<div class="ordine-item evento-altro" style="background:${bgColor};border-left-color:${borderColor}" data-ob="alt"><div class="ordine-head"><span class="ordine-id">📊 ${_escH(e.evento)}</span><span style="color:#94a3b8;font-size:0.85em">${_escH(e.dataOra)}</span></div><div class="ordine-info"><span>💳 <b style="font-size:1.3em">${_escH(e.cliente||'-')}</b></span><span>🔑 ${_escH(e.keycard||'-')}</span><span>📍 ${_escH(e.sede||e.device||'-')}</span></div></div>`;}}).map((s,i)=>{const k=chiaveGiornoEvento(parseDataEvento(list[i]));const prev=i?chiaveGiornoEvento(parseDataEvento(list[i-1])):null;return (k!==prev?headerGiornoEvento(k,_contaGiorno[k]):'')+s;}).join('');if(eventiHasMore){html+=`<div id="loadMoreTrigger" style="text-align:center;padding:20px;color:#94a3b8"><span class="loading-spinner">⏳</span> Scorri per caricare altri...</div>`;}cont.innerHTML=html;return;}if(filter==='registro'){let list=[...registro].filter(matchSearch);list=list.filter(o=>{const st=(o.stato||o.statoFinale||'').toLowerCase();return searchFiltersRegistro.includes(st);});if(searchText&&!searchAllTime){list=list.filter(o=>{const d=parseDataOrdine(o);return d&&(now-d)<giorni30;});}const totale=list.length;registroHasMore=registroLoaded<totale;list=list.slice(0,registroLoaded);if(!list.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><p>'+(searchText?'Nessun risultato'+(searchAllTime?'':' (ultimi 30gg)'):'Nessun ordine nel registro')+'</p></div>';return;}let html=list.map(o=>{const st=(o.stato||o.statoFinale||'').toLowerCase();const displayId=idOrdineVisibile(o);return `<div class="ordine-item ordine-scheda ${_escH(statoItemClass(o))}" onclick="showDettaglio(${_escH(JSON.stringify(o))})"><div class="ordine-head">${pallaRiga(o,parseDataOrdine(o))}<span class="ordine-id">${plId(_escH(displayId))} <span style="margin-left:6px">💳 <b style="color:#fff">${_escH(o.cliente)}</b></span>${capoOrdineHtml(cardsRegistry[String(o.cliente)]||null)}</span><span class="ordine-stato ${_escH(statoClass(o))}">${_escH(statoLabel(o))}</span></div><div class="ordine-info" style="padding-left:90px"><span>💰 €${_escH(o.importo)}</span>${dataSchedaHtml(o)}<span class="ordine-acapo"></span><span>✍️ ${_escH(o.creatoDa||'-')}</span>${canaleIconHtml(o)}${confermeHtml(o)}${riletturaBadge(o)}</div></div>`;}).join('');if(registroHasMore){html+=`<div id="loadMoreTrigger" style="text-align:center;padding:20px;color:#94a3b8"><span class="loading-spinner">⏳</span> Scorri per caricare altri...</div>`;}cont.innerHTML=html;plAggancia(cont);return;}const h48=48*60*60*1000;let list=[];if(filter==='all'){const registroRecente=registro.filter(o=>{const d=parseDataOrdine(o);return d&&(now-d)<h48;}).map(o=>({...o,_fromRegistro:true}));list=[...ordini,...registroRecente].filter(matchSearch);}else if(filter==='pending'){list=[...ordini].filter(matchSearch).filter(o=>['PENDING','IN_PROGRESS','CHECK','VERIFICA'].includes(o.stato||'PENDING'));}else{list=[...ordini].filter(matchSearch);}list.sort((a,b)=>{if(a.localOnly&&!b.localOnly)return -1;if(!a.localOnly&&b.localOnly)return 1;const dA=parseDataOrdine(a)||new Date(0);const dB=parseDataOrdine(b)||new Date(0);return dB-dA;});if(!list.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📂</div><p>'+(searchText?'Nessun risultato':'Nessun ordine')+'</p></div>';return;}cont.innerHTML=list.map(o=>{const st=(o.stato||o.statoFinale||'PENDING').toLowerCase();const displayId=o.localOnly?'...':idOrdineVisibile(o);const cd=getCountdown(o);const showCd=(st==='pending'||st==='in_progress'||st==='check')&&!o.rilettura;const cdHtml=showCd&&cd?`<span>⏱️ <span class="countdown-timer" data-id="${_escH(o.id||o.localId)}" style="color:${cd.expired?'#ef4444':'#fbbf24'}">${cd.text}</span></span>`:showCd&&!oreScadenza(o.scadenzaOre)?`<span>⏱️ <span class="countdown-timer" style="color:#fbbf24">Senza scadenza</span></span>`:'';const dataDisplay=o._fromRegistro?dataSchedaHtml(o):`<span>🕐 <span>${_escH(formatData(o.dataCreazione))} </span>${_escH(o.oraCreazione)}</span>`;return `<div class="ordine-item ordine-scheda ${_escH(statoItemClass(o))} ${o.localOnly?'local-only':''}" onclick="showDettaglio(${_escH(JSON.stringify(o))})"><div class="ordine-head">${pallaRiga(o,parseDataOrdine(o))}<span class="ordine-id">${plId(_escH(displayId))} <span style="margin-left:6px">💳 <b style="color:#fff">${_escH(o.cliente)}</b></span>${capoOrdineHtml(cardsRegistry[String(o.cliente)]||null)}</span><span class="ordine-stato ${_escH(statoClass(o))}">${_escH(statoLabel(o))}</span></div><div class="ordine-info" style="padding-left:90px"><span>💰 €${_escH(o.importo)}</span>${dataDisplay}<span class="ordine-acapo"></span><span>✍️ ${_escH(o.creatoDa||'-')}</span>${canaleIconHtml(o)}${confermeHtml(o)}${riletturaBadge(o)}${cdHtml}</div></div>`;}).join('');plAggancia(cont);}
 // ==================== VISTA CARD ====================
 // Parsing data evento (formato sherlock italiano: "22 apr 2026 14:23:11") o ISO.
 function _parseDataEventoCard(e){
@@ -5326,7 +5391,7 @@ function avviaModoScatolina() {
         err.classList.remove('show'); nota('');
         const r = await api('POST', '/api/login', { username: document.getElementById('loginUser').value.trim(), password: pass.value }, 15000);
         if (r.stato !== 200) {
-            err.textContent = r.stato === 401 ? 'Username o password errati' : r.stato === 429 ? 'Troppi tentativi: riprova tra 5 minuti' : 'La scatolina non risponde: riprova';
+            err.textContent = r.stato === 401 ? 'Username o password errati' : r.stato === 429 ? 'Troppi tentativi: riprova tra 5 minuti' : 'LocalLink non risponde: riprova';
             err.classList.add('show');
             return;
         }
@@ -5335,7 +5400,7 @@ function avviaModoScatolina() {
         localStorage.setItem(KEYS.session, JSON.stringify(currentUser));
         showApp();
     };
-    function scaduta() {                            // 12 ore, scatolina riavviata o password cambiata
+    function scaduta() {                            // 90 giorni senza utilizzo, password o ruolo cambiati, utente eliminato
         orig.doLogout(); utenti = null;
         nota('Accesso scaduto: entra di nuovo. Card e importo scritti restano.');
     }
@@ -5427,7 +5492,7 @@ function avviaModoScatolina() {
             casse: { x: { connessa: st.scatolina.cassaConnessa } }, outbox: st.outbox, canaleEffettivo: st.canale.effettivo };
         orig.updateScatolinaBadge();
         const el = document.getElementById('scatolinaBadge');
-        if (falliti >= 2) { el.className = 'centralino-badge offline'; el.textContent = '🔴 Scatolina non risponde'; }
+        if (falliti >= 2) { el.className = 'centralino-badge offline'; el.textContent = '🔴 LocalLink non risponde'; }
     };
     updateLettoreBadge = function () {
         if (st) {
@@ -5457,17 +5522,17 @@ function avviaModoScatolina() {
     }
     function avvisiLinea() {
         const l = linea(), b = document.getElementById('internetBadge'), r = document.getElementById('rigaInternet');
-        const testi = { ok: '🟢 Internet', muta: '🔴 Scatolina non raggiungibile', scatolina: '🟠 Senza Internet: lavora la scatolina', qui: '🟠 Senza Internet: lavora la scatolina' };
+        const testi = { ok: '🟢 Internet', muta: '🔴 LocalLink non raggiungibile', scatolina: '🟠 Senza Internet: lavora LocalLink', qui: '🟠 Senza Internet: lavora LocalLink' };
         const cls = 'centralino-badge ' + (l === 'ok' ? 'online' : l === 'muta' ? 'offline' : 'canale-cambio');
         if (b.className !== cls) b.className = cls;
         if (b.style.display) b.style.display = '';
         b.textContent = testi[l];
-        b.title = l === 'qui' ? 'La scatolina vede Internet, questo dispositivo no' : l === 'scatolina' && firebaseConnected ? 'Questo dispositivo vede Internet, la scatolina no' : testi[l];
+        b.title = l === 'qui' ? 'LocalLink vede Internet, questo dispositivo no' : l === 'scatolina' && firebaseConnected ? 'Questo dispositivo vede Internet, LocalLink no' : testi[l];
         let t = '';
-        if (l === 'muta') t = 'La scatolina non risponde: gli ordini da qui sono fermi. Controlla che sia accesa e in rete.';
+        if (l === 'muta') t = 'LocalLink non risponde: gli ordini da qui sono fermi. Controlla che sia acceso e in rete.';
         else if (l !== 'ok') {
-            t = canale() === 'LOCALE' ? 'Senza Internet: le ricariche funzionano, le fa la scatolina.' : 'Senza Internet e canale SHERLOCK: nuovi ordini solo quando torna la linea.';
-            if (!firebaseConnected && ['registro', 'eventi', 'card'].includes(filter)) t += ' Qui vedi solo i dati recenti della scatolina.';
+            t = canale() === 'LOCALE' ? 'Senza Internet: le ricariche funzionano, le fa LocalLink.' : 'Senza Internet e canale SHERLOCK: nuovi ordini solo quando torna la linea.';
+            if (!firebaseConnected && ['registro', 'eventi', 'card'].includes(filter)) t += ' Qui vedi solo i dati recenti di LocalLink.';
             if (!firebaseConnected && filter === 'dimenticate') t += ' Le card dimenticate si vedono con Internet.';
         }
         if (st && Math.abs(scarto) > 300) t += (t ? ' ' : '') + 'L\'ora di questo dispositivo è sbagliata di ' + Math.round(Math.abs(scarto) / 60) + ' minuti.';
@@ -5491,11 +5556,11 @@ function avviaModoScatolina() {
     verificaOrdine = async function () {
         if (inVolo) return;
         if (richiesta || attesaFb) { showAlert('C\'è un ordine senza conferma: prima risolvi quello', 'error'); return; }
-        if (!viva()) { showAlert('La scatolina non risponde: ordine non creato', 'error'); return; }
+        if (!viva()) { showAlert('LocalLink non risponde: ordine non creato', 'error'); return; }
         if (canale() === 'IN_CAMBIO') { showAlert('Cambio di canale in corso: riprova tra poco', 'error'); return; }
         if (canale() !== 'LOCALE' && !firebaseConnected) { showAlert('Senza Internet non si possono creare ordini col canale SHERLOCK', 'error'); return; }
         card = null; canaleVerificato = canale();
-        const cl = document.getElementById('cardInput').value.trim(), check = ordini.find(o => String(o.cliente) === cl && o.stato === 'CHECK');
+        const cl = document.getElementById('cardInput').value.trim(), check = ordini.find(o => String(o.cliente) === cl && o.stato === 'CHECK' && !o.rilettura);
         if (check) { showAlert('Card ' + _escH(cl) + ': ricarica in verifica, aspetta l\'esito', 'error'); showDettaglio(check); return; }
         return orig.verificaOrdine();
     };
@@ -5504,8 +5569,8 @@ function avviaModoScatolina() {
         if (canale() !== 'LOCALE') return bannerCreditoHtml(await orig.creditoAttualeCard(cl, ancoraValida));
         const r = await api('GET', '/api/card/' + encodeURIComponent(cl));
         if (!ancoraValida()) return '';
-        if (r.stato !== 200) { ferma(r.stato === 401 ? '' : r.stato === 400 ? 'Numero card non valido' : 'La scatolina non risponde: ordine non creato'); return ''; }
-        if (r.dati.ordineAperto) { ferma('Card ' + _escH(cl) + ' ha già un ordine aperto'); showDettaglio(r.dati.ordineAperto); return ''; }
+        if (r.stato !== 200) { ferma(r.stato === 401 ? '' : r.stato === 400 ? 'Numero card non valido' : 'LocalLink non risponde: ordine non creato'); return ''; }
+        if (r.dati.ordineAperto && !(r.dati.ordineAperto.stato === 'CHECK' && r.dati.ordineAperto.rilettura)) { ferma('Card ' + _escH(cl) + ' ha già un ordine aperto'); showDettaglio(r.dati.ordineAperto); return ''; }
         card = { ...r.dati, cl };
         const riga = t => `<div class="lan-nota">${t}</div>`;
         if (card.credito !== null) {
@@ -5516,8 +5581,8 @@ function avviaModoScatolina() {
         if (firebaseConnected) c = await orig.creditoAttualeCard(cl, ancoraValida);
         const noto = typeof c === 'number' && isFinite(c) && c >= 0;
         return `<div class="lan-chiedi"><label>Credito attuale della card (€)<input class="lan-credito" type="text" inputmode="decimal" autocomplete="off" value="${noto ? c.toFixed(2).replace('.', ',') : ''}" placeholder="es. 3,50"></label>` +
-            riga(noto ? 'La scatolina non ha ancora letto questa card: è il valore del report, controllalo.' : 'La scatolina non ha ancora letto questa card. Scrivi il credito che ha adesso, oppure inserisci la tessera nel lettore e riprova.') +
-            (card.nota ? '' : riga('Card non in anagrafica: la ricarica parte solo quando la scatolina conosce la tessera.')) + '</div>';
+            riga(noto ? 'LocalLink non ha ancora letto questa card: è il valore del report, controllalo.' : 'LocalLink non ha ancora letto questa card. Scrivi il credito che ha adesso, oppure inserisci la tessera nel lettore e riprova.') +
+            (card.nota ? '' : riga('Card non in anagrafica: la ricarica parte solo quando LocalLink conosce la tessera.')) + '</div>';
     };
     function creditoScritto() {                     // numero | null
         const el = document.querySelector('.modal-overlay.active .lan-credito'), t = el ? el.value.trim().replace(',', '.') : '';
@@ -5531,7 +5596,7 @@ function avviaModoScatolina() {
         if (inVolo || richiesta || attesaFb) return;
         if (!viva() || canale() === 'IN_CAMBIO' || canale() !== canaleVerificato) {     // cambiato a finestra aperta
             closeModal('modalConferma'); closeModal('modalWarning');
-            showAlert(viva() ? 'Il canale delle ricariche è cambiato: ripeti la verifica' : 'La scatolina non risponde: ordine non creato', 'error');
+            showAlert(viva() ? 'Il canale delle ricariche è cambiato: ripeti la verifica' : 'LocalLink non risponde: ordine non creato', 'error');
             return;
         }
         const cl = document.getElementById('cardInput').value.trim(), imp = importo, scad = scadenza;
@@ -5563,7 +5628,7 @@ function avviaModoScatolina() {
             const cod = r.dati.codice;
             chiudiRichiesta();
             if (cod === 'card_cambiata' || cod === 'credito_ignoto') { showAlert('Il credito della card è cambiato: ricontrolla e conferma', 'error'); await aggiorna(); verificaOrdine(); }
-            else { showAlert('Ordine non creato: ' + _escH(r.dati.errore || r.stato), 'error'); if (r.dati.ordine) showDettaglio(r.dati.ordine); aggiorna(); }
+            else { showAlert('Ordine non creato: ' + _escH(nomeNuovo(r.dati.errore) || r.stato), 'error'); if (r.dati.ordine) showDettaglio(r.dati.ordine); aggiorna(); }
         } else { rigaAttesa(); aggiorna(); }        // senza risposta, o accesso scaduto: resta in sospeso
     }
     function riuscita(o, avviso) {
@@ -5588,7 +5653,7 @@ function avviaModoScatolina() {
     function rigaAttesa() {
         const el = document.getElementById('rigaAttesa'), r = richiesta, mia = !!r && !!currentUser && r.da === currentUser.username;
         let h = '';
-        if (r) h = `<span>Ordine card ${_escH(r.corpo.cliente)}, €${_escH(r.corpo.importo)}${mia ? '' : ' (di ' + _escH(r.da) + ')'}: ${inVolo ? 'invio in corso…' : 'nessuna conferma dalla scatolina. ' + (mia ? 'Riprova: non si crea un doppione.' : 'Può riprovare solo chi lo ha iniziato.')}</span>` +
+        if (r) h = `<span>Ordine card ${_escH(r.corpo.cliente)}, €${_escH(r.corpo.importo)}${mia ? '' : ' (di ' + _escH(r.da) + ')'}: ${inVolo ? 'invio in corso…' : 'nessuna conferma da LocalLink. ' + (mia ? 'Riprova: non si crea un doppione.' : 'Può riprovare solo chi lo ha iniziato.')}</span>` +
             (inVolo ? '' : (mia ? '<button type="button" onclick="lanRiprova()">Riprova</button>' : '') + '<button type="button" onclick="lanLascia()">Lascia perdere</button>');
         else if (attesaFb) h = `<span>Ordine card ${_escH(attesaFb)}: aspetto la conferma da Internet. Non reinserirlo e non chiudere la pagina.</span>`;
         if (el.innerHTML !== h && el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
@@ -5627,14 +5692,14 @@ function avviaModoScatolina() {
         if (r.stato === 200) showAlert('Ordine annullato', 'success');
         else if (r.stato === 202) showAlert('Richiesta di annullo registrata: vale solo se la ricarica non è ancora partita', 'success');
         else if (r.stato === 404 || r.dati.codice === 'non_in_carico') {
-            if (!firebaseConnected) no('Questo ordine non è della scatolina: per annullarlo serve Internet');
+            if (!firebaseConnected) no('Questo ordine non è di LocalLink: per annullarlo serve Internet');
             else {
                 const e = await firebaseAnnullaOrdine(sel.id, currentUser.username);
                 if (e === 'annullato') showAlert('Ordine annullato', 'success');
                 else if (e === 'richiesto') showAlert('Richiesta di annullo inviata: vale solo se la ricarica non è ancora partita', 'success');
                 else no(e === 'non_trovato' ? 'Ordine non più tra i pendenti (già chiuso o annullato)' : 'Annullo non riuscito: riprova');
             }
-        } else if (r.stato && r.stato !== 401) no('Annullo non riuscito: ' + _escH(r.dati.errore || r.stato));
+        } else if (r.stato && r.stato !== 401) no('Annullo non riuscito: ' + _escH(nomeNuovo(r.dati.errore) || r.stato));
         else if (!r.stato) no('Nessuna risposta: non so se l\'annullo è arrivato. Guarda l\'ordine nella lista e, se è ancora aperto, riprova');
         if (selOrdine === sel) selOrdine = null;
         aggiorna();
@@ -5670,7 +5735,7 @@ function avviaModoScatolina() {
         if (admin && !firebaseConnected) document.getElementById('userList').textContent = 'Serve Internet';
         orig.openModal(id);
         if (!admin) return;
-        document.getElementById('connStatus').textContent = 'Non usato dalla pagina della scatolina';
+        document.getElementById('connStatus').textContent = 'Non usato dalla pagina di LocalLink';
         if (!firebaseConnected) {
             document.getElementById('firebaseStatus').textContent = '🟠 Senza Internet: utenti e canale si cambiano quando torna la linea';
             document.getElementById('userList').textContent = 'Serve Internet';

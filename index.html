@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v166</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v167</title>
     <script>
     // v162 - aspetto del pannello scelto su questo dispositivo: 'normale' (predefinito), 'lite', 'oblo'.
     // Sta qui, prima dei fogli di stile, perché la classe su <html> deve esserci già al primo disegno.
@@ -2681,6 +2681,7 @@
         html.tema-oblo .stato-expired, html.tema-oblo [data-esito="expired"], html.tema-oblo input[value="expired"] + span { --p: 'Scaduta'; }
         html.tema-oblo .stato-canceled, html.tema-oblo [data-esito="canceled"], html.tema-oblo input[value="canceled"] + span { --p: 'Annullata'; }
         html.tema-oblo .stato-check-pending, html.tema-oblo [data-esito="check-pending"], html.tema-oblo input[value="check-pending"] + span { --p: 'Riprova'; }
+        html.tema-oblo .check-pending:has([data-ob="rilettura"]) .ordine-stato, html.tema-oblo #dettaglioContent:has(.ril-box) [data-esito="check-pending"] { --p: 'Check pending'; }
         html.tema-oblo [data-esito="non_ricaricata"] { --p: 'Non ricaricata'; }
         html.tema-oblo .local-only .ordine-stato { --p: 'Invio…'; }
         html.tema-oblo .done:has(.conferme-mancante[data-ob="nonric"]) .ordine-stato { --p: 'Non ricaricata'; }
@@ -3636,12 +3637,14 @@ function dettaglioNuoviCampiHtml(o) {
     const ril = o.rilettura;
     if (ril && RIL_FASI[ril.esito]) { if (ril.esito !== 'attesa' || o.stato === 'CHECK') c += r('Fase', RIL_FASI[ril.esito]); }
     else if (o.fase) c += r('Fase', _escH(o.fase));
-    if (ril && ril.esito === 'confermata') c += r('Reinserimento', 'tessera riletta, credito ' + euroIt(ril.letto));
+    if (ril && ril.esito === 'confermata') c += r('Secondo check', 'tessera riletta, credito ' + euroIt(ril.letto));
     if (o.tentativiLocali != null) c += r('Tentativi locali', _escH(typeof o.tentativiLocali === 'object' ? Object.values(o.tentativiLocali).filter(Boolean).length : o.tentativiLocali));
     if (o.motivoVerifica) c += r('Motivo verifica', _escH(nomeNuovo(o.motivoVerifica)));
     if (o.conferme && typeof o.conferme === 'object') {
         const k = o.conferme;
-        c += r('Conferme', 'ricarica: ' + _escH(k.comando || '-') + ' · tessera: ' + _escH(k.tessera || '-') + ' · registro cassa: ' + _escH(k.s02 || '-'));
+        // v167: in attesa del secondo check la prima lettura e' gia' fatta (come le spunte in lista)
+        const tess = riletturaEsito(o) === 'attesa' ? (ril.letta === false ? 'attesa' : 'si') + ' · secondo check: attesa' : _escH(k.tessera || '-');
+        c += r('Conferme', 'ricarica: ' + _escH(k.comando || '-') + ' · tessera: ' + tess + ' · registro cassa: ' + _escH(k.s02 || '-'));
     }
     if (o.annullaRichiesto) {
         const ar = o.annullaRichiesto;
@@ -4090,7 +4093,7 @@ async function ripristinaRegistro(regRef, prevReg) {
 // rimane ('da_controllare'), oppure per una 'doppia'. La chiave e' o.rilettura (oggetto), mai il testo di `fase`.
 const senzaProto = x => Object.assign(Object.create(null), x);   // un esito come "__proto__" non deve trovare nulla
 const RIL_TITOLI = senzaProto({ da_controllare: 'Ricarica da controllare', doppia: 'Possibile doppia ricarica' });
-const RIL_FASI = senzaProto({ attesa: 'In attesa del reinserimento', da_controllare: RIL_TITOLI.da_controllare, doppia: RIL_TITOLI.doppia, confermata: 'Confermata al reinserimento' });
+const RIL_FASI = senzaProto({ attesa: 'In attesa del secondo check', da_controllare: RIL_TITOLI.da_controllare, doppia: RIL_TITOLI.doppia, confermata: 'Confermata al secondo check' });
 function riletturaAperta(o) { const r = o && o.rilettura; return r && typeof r === 'object' && (o.stato === 'CHECK' || o.stato === 'VERIFICA') ? r : null; }
 // 'attesa' (solo in CHECK) | 'da_controllare' | 'doppia' | null
 function riletturaEsito(o) { const r = riletturaAperta(o); return !r ? null : RIL_TITOLI[r.esito] ? r.esito : r.esito === 'attesa' && o.stato === 'CHECK' ? 'attesa' : null; }
@@ -4110,13 +4113,14 @@ function dopoPrecedente(o) {
 function riletturaBadge(o) {
     const b = (rosso, t) => `<span class="conferme-badge ${rosso ? 'conferme-mancante" data-ob="doppia' : 'conferme-attesa" data-ob="rilettura'}">${_escH(t)}</span>`;
     const e = riletturaEsito(o);
-    if (e) return e === 'doppia' ? b(true, '🔴 possibile doppia ricarica') : b(false, e === 'attesa' ? '⏳ reinserisci la tessera dopo 1 minuto' : '⚠️ da controllare');
+    // v167: ricarica ok, prima lettura ok, manca il secondo check (`letta` false = tessera tolta prima di vedere il credito)
+    if (e) return e === 'doppia' ? b(true, '🔴 possibile doppia ricarica') : b(false, e === 'attesa' ? `✅ locale ${o.rilettura.letta === false ? '⏳' : '✅'} tessera ⏳ 2° check` : '⚠️ da controllare');
     const d = dopoPrecedente(o);
     return d ? b(false, (d.fermo ? '⚠️ ' : '⏳ ') + d.testo) : '';
 }
 function riquadroRilettura(o) {
     const e = riletturaEsito(o), r = o.rilettura, chiude = '<small>Controlla il credito, poi un admin chiude l\'ordine.</small>';
-    if (e === 'attesa') return `<div class="ril-box">Ricarica fatta: reinserisci la tessera dopo 1 minuto<small>Credito ${euroIt(r.prima)} → ${euroIt(r.atteso)}. Se il credito non è salito, LocalLink ricarica di nuovo da solo.</small></div>`;
+    if (e === 'attesa') return `<div class="ril-box">Ricarica fatta: in attesa del secondo check<small>Credito ${euroIt(r.prima)} → ${euroIt(r.atteso)}. Al prossimo inserimento: credito a posto, DONE; altrimenti ricarica di nuovo da solo.</small></div>`;
     if (e === 'da_controllare') return `<div class="ril-box">⚠️ ${RIL_TITOLI[e]}<small>Prima ${euroIt(r.prima)} · Letto ${euroIt(r.letto)}</small>${o.motivoVerifica ? `<small>${_escH(nomeNuovo(o.motivoVerifica))}</small>` : ''}${chiude}</div>`;
     if (e) return `<div class="ril-box grave">${RIL_TITOLI[e]}<small>Prima ${euroIt(r.prima)} · Atteso ${euroIt(r.atteso)} · Letto ${euroIt(r.letto)}</small><small>Non viene ricaricata di nuovo da sola.</small>${chiude}</div>`;
     return '';
@@ -4124,7 +4128,7 @@ function riquadroRilettura(o) {
 function precedenteHtml(o) { const d = dopoPrecedente(o); return d ? `<div class="ril-box">${d.fermo ? '⚠️ ' : ''}${_escH(d.testo.charAt(0).toUpperCase() + d.testo.slice(1))}</div>` : ''; }
 function notaPrecedente(cl) {
     const p = ordinePrecedente(cl, null);
-    return p && p.stato === 'CHECK' ? `<div class="lan-nota" style="margin:12px 0 0">La ricarica precedente (#${_escH(idOrdineVisibile(p))}, €${_escH(p.importo)}) non è ancora confermata: quando la tessera viene reinserita (dopo 1 minuto) si controlla quella, poi parte questa.</div>` : '';
+    return p && p.stato === 'CHECK' ? `<div class="lan-nota" style="margin:12px 0 0">La ricarica precedente (#${_escH(idOrdineVisibile(p))}, €${_escH(p.importo)}) non è ancora confermata: al prossimo inserimento della tessera si controlla quella, poi parte questa.</div>` : '';
 }
 
 // v146: SBLOCCA ORDINE BLOCCATO (solo admin; mai esegue ricariche). Sposta in registro un ordine rimasto
@@ -4635,11 +4639,12 @@ function notaOrdineVisibile(o){
   const n=nomeNuovo(o.note);
   return o.canale==='LOCALE'?n.replace(' (S02 in attesa)','').replace('eseguita dal centralino locale','eseguita in locale'):n;
 }
-function confermeHtml(o){const loc=statoConfermeLocale(o);if(loc){if(loc.nonRicaricata)return '<span class="conferme-badge conferme-mancante" data-ob="nonric" title="La tessera aveva già più credito del previsto: nessuna ricarica inviata">⚠️ non ricaricata</span>';const ic=v=>v==='si'?'✅':v==='mancante'?'⚠️':'⏳';const v=[loc.locale,loc.tessera],ma=v.includes('mancante'),at=v.includes('attesa');return `<span class="conferme-badge${ma?' conferme-mancante':at?' conferme-attesa':''}" title="Ricarica confermata dalla cassa: ${loc.locale} · Tessera riletta: ${loc.tessera}">${ic(loc.locale)} locale ${ic(loc.tessera)} tessera${ma?' · ⚠️ da verificare':at?' · ⏳ in verifica':''}</span>`;}if(!o||(!o.confermaPortale&&!o.confermaTessera))return '';const ic=v=>v==='si'?'✅':v==='mancante'?'⚠️':(v==='attesa'||!v)?'⏳':'➖';const vals=[o.confermaPortale,o.confermaTessera];const mancante=vals.includes('mancante');const attesa=vals.some(v=>v==='attesa'||!v);const extra=mancante?' · ⚠️ da verificare':attesa?' · ⏳ in verifica':'';return `<span class="conferme-badge${mancante?' conferme-mancante':attesa?' conferme-attesa':''}" title="Portale: ${_escH(o.confermaPortale||'attesa')} · Tessera: ${_escH(o.confermaTessera||'attesa')}">${ic(o.confermaPortale)} portale ${ic(o.confermaTessera)} tessera${extra}</span>`;}
+function confermeHtml(o){const loc=statoConfermeLocale(o);if(loc){if(loc.nonRicaricata)return '<span class="conferme-badge conferme-mancante" data-ob="nonric" title="La tessera aveva già più credito del previsto: nessuna ricarica inviata">⚠️ non ricaricata</span>';const ic=v=>v==='si'?'✅':v==='mancante'?'⚠️':'⏳';const v=[loc.locale,loc.tessera],ma=v.includes('mancante'),at=v.includes('attesa');return `<span class="conferme-badge${ma?' conferme-mancante':at?' conferme-attesa':''}" title="Ricarica confermata dalla cassa: ${loc.locale} · Tessera riletta: ${loc.tessera}">${ic(loc.locale)} locale ${ic(loc.tessera)} tessera${loc.tessera==='si'&&o.rilettura&&o.rilettura.esito==='confermata'?' ✅ 2° check':''}${ma?' · ⚠️ da verificare':at?' · ⏳ in verifica':''}</span>`;}if(!o||(!o.confermaPortale&&!o.confermaTessera))return '';const ic=v=>v==='si'?'✅':v==='mancante'?'⚠️':(v==='attesa'||!v)?'⏳':'➖';const vals=[o.confermaPortale,o.confermaTessera];const mancante=vals.includes('mancante');const attesa=vals.some(v=>v==='attesa'||!v);const extra=mancante?' · ⚠️ da verificare':attesa?' · ⏳ in verifica':'';return `<span class="conferme-badge${mancante?' conferme-mancante':attesa?' conferme-attesa':''}" title="Portale: ${_escH(o.confermaPortale||'attesa')} · Tessera: ${_escH(o.confermaTessera||'attesa')}">${ic(o.confermaPortale)} portale ${ic(o.confermaTessera)} tessera${extra}</span>`;}
 // v149 - ricarica in corso: LOCALE scrive stato IN_PROGRESS; il bot (HTTP) lascia PENDING e scrive inCorsoAt.
 // Oltre 3 minuti il segnale e' vecchio (bot spento a meta'): si torna allo stato vero.
 function inCorsoBot(o){const t=Number(o&&o.inCorsoAt);return !!t&&String(o.stato||'PENDING').toUpperCase()==='PENDING'&&Math.abs(Date.now()-t)<180000;}
-function statoLabel(o){if(inCorsoBot(o))return 'IN_PROGRESS';const s=o.stato||o.statoFinale||'PENDING';return (String(s).toUpperCase()==='PENDING'&&o.tentato===true)?'Check-Pending':s;}
+function statoLabel(o){if(inCorsoBot(o))return 'IN_PROGRESS';const s=o.stato||o.statoFinale||'PENDING';return ((String(s).toUpperCase()==='PENDING'&&o.tentato===true)||riletturaEsito(o)==='attesa')?'Check-Pending':s;}
+// v167 - anche la ricarica LOCALE che aspetta il secondo check (su Firebase resta stato CHECK): se va bene DONE, se no si ricarica.
 // v139 - classe CSS del badge: Check-Pending ha una classe propria (gradiente storia completa);
 // tutti gli altri stati usano stato-<stato> come prima.
 function statoClass(o){if(inCorsoBot(o))return 'stato-in_progress';const st=(o.stato||o.statoFinale||'PENDING').toString().toLowerCase();return statoLabel(o)==='Check-Pending'?'stato-check-pending':('stato-'+st);}
@@ -4714,7 +4719,7 @@ const plMemoria=creaMemoria();
 /* la pallina di una riga ordine; chiusura = data di chiusura già letta da render() */
 function pallaRiga(o,chiusura){const e=esitoOb(o),s=e==='non_ricaricata'?'nonric':e;if(!PL_SEGNI[s]&&s!=='in_progress')return '';
   const r=o.rilettura?riletturaEsito(o):null;
-  return pallaHtml(s,{...plMemoria(String(o.id||o.localId),s,!!chiusura&&Math.abs(Date.now()-chiusura)<180000),...plNumero(o),...(r?{titolo:r==='attesa'?'Ricarica fatta: da confermare al reinserimento':RIL_TITOLI[r]}:{})});}
+  return pallaHtml(s,{...plMemoria(String(o.id||o.localId),s,!!chiusura&&Math.abs(Date.now()-chiusura)<180000),...plNumero(o),...(r?{titolo:r==='attesa'?'Ricarica fatta: in attesa del secondo check':RIL_TITOLI[r]}:{})});}
 /* il numero della riga (testo già passato da _escH); quello doppio prende due etichette per lo stile, il testo non cambia */
 const plId=v=>('#'+v).replace(/^(.+) (\(S-\w+\))$/,'<small class="pl-num">$1 <small class="pl-prov">$2</small></small>');
 /* «#S-070001» è lungo; «#101 (S-070001)», dalla scatolina, sul telefono va su due righe piccole */

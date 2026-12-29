@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v167</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v168</title>
     <script>
     // v162 - aspetto del pannello scelto su questo dispositivo: 'normale' (predefinito), 'lite', 'oblo'.
     // Sta qui, prima dei fogli di stile, perché la classe su <html> deve esserci già al primo disegno.
@@ -4675,6 +4675,8 @@ const PL_SEGNI={
   pending:()=>plSvg(`<g transform="rotate(-8)"><rect x="-19" y="-13" width="38" height="26" rx="5" fill="var(--i)" stroke="#0a0903" stroke-width="3.6"/><path d="M-19-5.4H19" stroke="#0a0903" stroke-width="5"/><path d="M-12.5 6.2H-4" stroke="#0a0903" stroke-width="3.6" stroke-linecap="round"/></g>`,'attende'),
   check:()=>plSvg(`<path class="n" d="M8.5 8.5L18 18" stroke-width="12"/><circle class="n" cx="-3.5" cy="-3.5" r="13" stroke-width="11"/><circle cx="-3.5" cy="-3.5" r="13" fill="#ffffff40"/><path class="c" d="M7.2 7.2L18 18" stroke-width="5.8"/><circle class="c" cx="-3.5" cy="-3.5" r="13" stroke-width="5"/>`),
   'check-pending':()=>plSvg(`<g transform="translate(1 0)"><path class="n" d="M-9 14H6A11.2 11.2 0 0 0 6-8.4H-8" stroke-width="11.8"/><path d="M-6-19V2.2L-19.5-8.4Z" fill="var(--i)" stroke="#0a0903" stroke-width="5.8" stroke-linejoin="round" paint-order="stroke"/><path class="c" d="M-9 14H6A11.2 11.2 0 0 0 6-8.4H-8" stroke-width="5.8"/></g>`),
+  /* v168 - in attesa del 2° check: ricarica fatta (spunta verde) + orologino. La freccia resta ai CHECK-PENDING del bot, da riprovare */
+  secondo:()=>plSvg(`<g transform="translate(-4 -5)" style="--i:#7dff6a">${due(PL_SPUNTA,12.2,6)}</g><circle cx="14.5" cy="14" r="12.5" fill="#fff6d0" stroke="#0a0903" stroke-width="3.8"/><path class="n" d="M14.5 7V14L19.4 17" stroke-width="3.6"/>`),
   verifica:()=>plSvg(`<path d="M0-19L20.5 15.5H-20.5Z" fill="var(--i)" stroke="#0a0903" stroke-width="7" stroke-linejoin="round"/><path d="M0-19L20.5 15.5H-20.5Z" fill="var(--i)" stroke="var(--i)" stroke-width="1.6" stroke-linejoin="round"/><path class="n" d="M0-7V3.6" stroke-width="5.4"/><circle cy="11" r="2.9" fill="#0a0903"/>`),
   failed:()=>plSvg(due('M-12.5-12.5L12.5 12.5M12.5-12.5L-12.5 12.5',12.2,6)),
   canceled:()=>plSvg(due('M-12.4-12.4L12.4 12.4M17.5 0A17.5 17.5 0 1 1-17.5 0A17.5 17.5 0 1 1 17.5 0',11,5)),
@@ -4683,7 +4685,7 @@ const PL_SEGNI={
   done:()=>plSvg(plSpunta())
 };
 PL_SEGNI.verifica_manuale=PL_SEGNI.verifica;
-const plColori=s=>'pl-'+(s==='verifica_manuale'?'verifica':s);
+const plColori=s=>'pl-'+(s==='verifica_manuale'?'verifica':s==='secondo'?'check-pending':s);
 const plPalla=(s,c='',st='')=>`<i class="pl-b ${plColori(s)} ${c}" style="${st}"></i>`;
 /* quella nuova entra sopra; quella di prima si spegne solo quando è già coperta: niente buchi e niente salti nell'alone */
 const plCambio=(prima,dopo,D)=>plPalla(prima,'esce',`${D(320)};--q:260ms`)+plPalla(dopo,'entra',D());
@@ -4717,8 +4719,7 @@ function creaMemoria(){const m=new Map(),scritte=new Set();let g=0;
   f.nuovo=(ora=plOra())=>{plIstante=ora;for(const[k,v]of m)if(v.g<g){if(!v.via)v.via=ora||1;else if(ora-v.via>10000)m.delete(k);}g++;};return f;}
 const plMemoria=creaMemoria();
 /* la pallina di una riga ordine; chiusura = data di chiusura già letta da render() */
-function pallaRiga(o,chiusura){const e=esitoOb(o),s=e==='non_ricaricata'?'nonric':e;if(!PL_SEGNI[s]&&s!=='in_progress')return '';
-  const r=o.rilettura?riletturaEsito(o):null;
+function pallaRiga(o,chiusura){const r=o.rilettura?riletturaEsito(o):null,e=esitoOb(o),s=e==='non_ricaricata'?'nonric':r==='attesa'&&e==='check-pending'?'secondo':e;if(!PL_SEGNI[s]&&s!=='in_progress')return '';
   return pallaHtml(s,{...plMemoria(String(o.id||o.localId),s,!!chiusura&&Math.abs(Date.now()-chiusura)<180000),...plNumero(o),...(r?{titolo:r==='attesa'?'Ricarica fatta: in attesa del secondo check':RIL_TITOLI[r]}:{})});}
 /* il numero della riga (testo già passato da _escH); quello doppio prende due etichette per lo stile, il testo non cambia */
 const plId=v=>('#'+v).replace(/^(.+) (\(S-\w+\))$/,'<small class="pl-num">$1 <small class="pl-prov">$2</small></small>');

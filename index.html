@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔑 Ricarica KeyCard - Liquid Glass v168</title>
+    <title>🔑 Ricarica KeyCard - Liquid Glass v169</title>
     <script>
     // v162 - aspetto del pannello scelto su questo dispositivo: 'normale' (predefinito), 'lite', 'oblo'.
     // Sta qui, prima dei fogli di stile, perché la classe su <html> deve esserci già al primo disegno.
@@ -2877,12 +2877,28 @@ html.tema-oblo :is(.pl-num, .pl-prov) { width: auto; margin: 0; font-size: inher
 .pl .esce   { animation: pl-esce var(--q,140ms) linear var(--d) both; }
 .pl .chiude { animation: pl-chiude 260ms ease-in var(--d) both; }
 .pl .scrive { stroke-dasharray: 100 200; animation: pl-scrive 640ms linear var(--d) both; }
+/* v169 - 2° check. Entrata: spunta scritta, orologino che spunta, lancetta che avanza e si ferma (un giro intero
+   sembrerebbe lavoro in corso). Uscita: la lancetta chiude il giro, l'orologino sparisce,
+   la stessa spunta scivola al centro. L'orologino ha il suo centro in (14.5, 14) del disegno. */
+@keyframes pl-spunta-fuori { 0% { opacity: 0; transform: scale(.35); } 35% { opacity: 1; } 65% { transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+@keyframes pl-avanza { from { transform: rotate(-120deg); } }
+@keyframes pl-rientra { 25% { opacity: 1; transform: scale(1.08); } 100% { opacity: 0; transform: scale(.3); } }
+@keyframes pl-scivola { 0% { transform: translate(-.05em, -.0625em); animation-timing-function: cubic-bezier(.4,0,.2,1); } 62% { transform: scale(1.07); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+.pl .orologio, .pl .lancetta { transform-origin: 68.125% 67.5%; }
+.pl .orologio.nasce { animation: pl-spunta-fuori 340ms ease-out var(--d) both; }
+.pl .orologio.muore { animation: pl-rientra 240ms ease-in var(--d) both; }
+.pl .lancetta { animation: var(--k) var(--q) cubic-bezier(.35,0,.2,1) var(--d) both; }
+.pl .scivola { animation: pl-scivola 560ms linear var(--d) both; }
 /* Lite spegne ogni animazione con !important: qui restano solo il giro e la spunta, senza dissolvenze */
 html.lite-mode .pl .gira   { animation: pl-gira 1500ms linear var(--f,0ms) infinite !important; }
 html.lite-mode .pl .scrive { animation: pl-scrive 640ms linear var(--d) both !important; }
 html.lite-mode .pl :is(.esce, .chiude) { animation: pl-esce 1ms linear var(--d) both !important; }
 html.lite-mode .pl .entra { animation: pl-entra 1ms linear var(--d) both !important; }
 html.lite-mode .pl-b { box-shadow: inset 0 0 0 .022em var(--o), inset 0 .035em .03em -.008em #fffffff0, 0 0 0 .012em #0006, 0 0 .12em .03em rgba(var(--g),.6); }
+html.lite-mode .pl .orologio.nasce { animation: pl-spunta-fuori 340ms ease-out var(--d) both !important; }
+html.lite-mode .pl .orologio.muore { animation: pl-rientra 240ms ease-in var(--d) both !important; }
+html.lite-mode .pl .lancetta { animation: var(--k) var(--q) cubic-bezier(.35,0,.2,1) var(--d) both !important; }
+html.lite-mode .pl .scivola { animation: pl-scivola 560ms linear var(--d) both !important; }
 @media (prefers-reduced-motion: reduce) { html:not(#x) .pl * { animation: none !important; } .pl :is(.esce, .chiude, .soloanima) { display: none; } }
 
 /* ===== LA PALLINA NELLA RIGA: la pillola di stato e i colori della riga restano quelli di sempre ===== */
@@ -4671,12 +4687,16 @@ const plFrecce=()=>[0,180].map(g=>`<g transform="rotate(${g}) scale(1.05)"><path
 const PL_SPUNTA='M-16.2 3.2L-7 13.2L18.5-12.7';
 const plSpunta=(c='',s='')=>`<path class="n ${c}" style="${s}" d="${PL_SPUNTA}" pathLength="100" stroke-width="12.2"/><path class="c ${c}" style="${s}" d="${PL_SPUNTA}" pathLength="100" stroke-width="6"/>`;
 const due=(d,w1=11.6,w2=5.6)=>`<path class="n" d="${d}" stroke-width="${w1}"/><path class="c" d="${d}" stroke-width="${w2}"/>`;
+const PL_VERDE='--i:#7dff6a',plSpunta2=(c='',s='')=>`<g transform="translate(-4 -5)" style="${PL_VERDE}">${plSpunta(c,s)}</g>`;
+const PL_QUADRANTE='<circle cx="14.5" cy="14" r="12.5" fill="#fff6d0" stroke="#0a0903" stroke-width="3.8"/><path class="n" d="M14.5 14L19.4 17" stroke-width="3.6"/>',PL_LANCETTA='<path class="n" d="M14.5 7V14" stroke-width="3.6"/>';
+/* l'orologino in movimento: v = nasce o muore, dv = quando, dg = quando parte la lancetta, q = quanto dura, k = come si muove */
+const plOrologio=(v,dv,dg,q,k)=>`<span class="pl-e orologio ${v}" style="${dv}">${plSvg(PL_QUADRANTE)}${plSvg(PL_LANCETTA,'lancetta',`${dg};--q:${q}ms;--k:${k}`)}</span>`;
 const PL_SEGNI={
   pending:()=>plSvg(`<g transform="rotate(-8)"><rect x="-19" y="-13" width="38" height="26" rx="5" fill="var(--i)" stroke="#0a0903" stroke-width="3.6"/><path d="M-19-5.4H19" stroke="#0a0903" stroke-width="5"/><path d="M-12.5 6.2H-4" stroke="#0a0903" stroke-width="3.6" stroke-linecap="round"/></g>`,'attende'),
   check:()=>plSvg(`<path class="n" d="M8.5 8.5L18 18" stroke-width="12"/><circle class="n" cx="-3.5" cy="-3.5" r="13" stroke-width="11"/><circle cx="-3.5" cy="-3.5" r="13" fill="#ffffff40"/><path class="c" d="M7.2 7.2L18 18" stroke-width="5.8"/><circle class="c" cx="-3.5" cy="-3.5" r="13" stroke-width="5"/>`),
   'check-pending':()=>plSvg(`<g transform="translate(1 0)"><path class="n" d="M-9 14H6A11.2 11.2 0 0 0 6-8.4H-8" stroke-width="11.8"/><path d="M-6-19V2.2L-19.5-8.4Z" fill="var(--i)" stroke="#0a0903" stroke-width="5.8" stroke-linejoin="round" paint-order="stroke"/><path class="c" d="M-9 14H6A11.2 11.2 0 0 0 6-8.4H-8" stroke-width="5.8"/></g>`),
   /* v168 - in attesa del 2° check: ricarica fatta (spunta verde) + orologino. La freccia resta ai CHECK-PENDING del bot, da riprovare */
-  secondo:()=>plSvg(`<g transform="translate(-4 -5)" style="--i:#7dff6a">${due(PL_SPUNTA,12.2,6)}</g><circle cx="14.5" cy="14" r="12.5" fill="#fff6d0" stroke="#0a0903" stroke-width="3.8"/><path class="n" d="M14.5 7V14L19.4 17" stroke-width="3.6"/>`),
+  secondo:()=>plSvg(plSpunta2()+PL_QUADRANTE+PL_LANCETTA),
   verifica:()=>plSvg(`<path d="M0-19L20.5 15.5H-20.5Z" fill="var(--i)" stroke="#0a0903" stroke-width="7" stroke-linejoin="round"/><path d="M0-19L20.5 15.5H-20.5Z" fill="var(--i)" stroke="var(--i)" stroke-width="1.6" stroke-linejoin="round"/><path class="n" d="M0-7V3.6" stroke-width="5.4"/><circle cy="11" r="2.9" fill="#0a0903"/>`),
   failed:()=>plSvg(due('M-12.5-12.5L12.5 12.5M12.5-12.5L-12.5 12.5',12.2,6)),
   canceled:()=>plSvg(due('M-12.4-12.4L12.4 12.4M17.5 0A17.5 17.5 0 1 1-17.5 0A17.5 17.5 0 1 1 17.5 0',11,5)),
@@ -4688,7 +4708,7 @@ PL_SEGNI.verifica_manuale=PL_SEGNI.verifica;
 const plColori=s=>'pl-'+(s==='verifica_manuale'?'verifica':s==='secondo'?'check-pending':s);
 const plPalla=(s,c='',st='')=>`<i class="pl-b ${plColori(s)} ${c}" style="${st}"></i>`;
 /* quella nuova entra sopra; quella di prima si spegne solo quando è già coperta: niente buchi e niente salti nell'alone */
-const plCambio=(prima,dopo,D)=>plPalla(prima,'esce',`${D(320)};--q:260ms`)+plPalla(dopo,'entra',D());
+const plCambio=(prima,dopo,D,r=0)=>plPalla(prima,'esce',`${D(r+320)};--q:260ms`)+plPalla(dopo,'entra',D(r));
 const PL_FERMO=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 /* stato; prima = stato di prima (solo se il cambio l'abbiamo visto accadere); da = quando è cambiato; daPrima = quando era cominciato quello prima; ora */
 function pallaHtml(stato,{lungo=false,doppio=false,prima=null,da=0,daPrima=0,ora=0,titolo=PL_TITOLI[stato]}={}){
@@ -4696,7 +4716,10 @@ function pallaHtml(stato,{lungo=false,doppio=false,prima=null,da=0,daPrima=0,ora
   const e=ora-da,D=(r=0)=>`--d:${Math.round(r-e)}ms`,fin=x=>`<span class="pl ${plColori(stato)}${lungo?' pl-lungo':doppio?' pl-doppio':''}" role="img" aria-label="${titolo}" title="${titolo}">${x}</span>`;
   /* il giro è agganciato all'inizio dello stato: ridisegnando la riga riprende dallo stesso angolo */
   const segno=(s,inizio)=>s==='in_progress'?plSvg(plFrecce(),'gira',`--f:${-Math.round((ora-inizio)%1500)}ms`):s==='pending'?PL_SEGNI.pending().replace('style=""',`style="--f:${-Math.round(ora%2600)}ms"`):PL_SEGNI[s]();
-  if(prima&&stato==='done'&&e<900)return fin(plCambio(prima,stato,D)+`<span class="pl-e ${plColori(prima)} soloanima chiude" style="${D()}">${segno(prima,daPrima)}</span>`+plSvg(plSpunta('scrive',D(170))));
+  const chiudi=()=>`<span class="pl-e ${plColori(prima)} soloanima chiude" style="${D()}">${segno(prima,daPrima)}</span>`;
+  if(prima&&stato==='secondo'&&e<1100)return fin(plCambio(prima,stato,D)+chiudi()+plSvg(plSpunta2('scrive',D(150)))+plOrologio('nasce',D(560),D(640),380,'pl-avanza'));
+  if(prima==='secondo'&&stato==='done'&&e<900)return fin(plCambio(prima,stato,D,200)+`<span class="pl-e scivola" style="${D(260)}">${plSvg(plSpunta())}<span class="pl-e soloanima esce" style="${D(260)};--q:300ms;${PL_VERDE}">${plSvg(plSpunta())}</span></span>`+`<span class="pl-e soloanima">${plOrologio('muore',D(220),D(),320,'pl-gira')}</span>`);
+  if(prima&&stato==='done'&&e<900)return fin(plCambio(prima,stato,D)+chiudi()+plSvg(plSpunta('scrive',D(170))));
   if(prima&&stato!=='done'&&e<600)return fin(plCambio(prima,stato,D)+`<span class="pl-e ${plColori(prima)} soloanima esce" style="${D()}">${segno(prima,daPrima)}</span><span class="pl-e entra" style="${D()}">${segno(stato,da)}</span>`);
   return fin(plPalla(stato)+segno(stato,da));
 }
